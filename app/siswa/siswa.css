@@ -1,0 +1,71 @@
+
+/* TAMBAHAN DESIGN ROLE SISWA */
+
+.student-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #eaf8f0;
+  color: #26945b;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.student-info-panel {
+  margin-top: 20px;
+}
+
+.student-info-panel h3 {
+  color: #1b3558;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.student-info-panel p {
+  color: #8996a8;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.student-empty-panel {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.student-empty-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eaf2ff;
+  color: #285b98;
+  font-size: 25px;
+}
+
+.student-empty-panel h3 {
+  color: #1b3558;
+  font-size: 15px;
+}
+
+.student-empty-panel p {
+  color: #8996a8;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .student-status {
+    font-size: 9px;
+  }
+
+  .student-info-panel {
+    padding: 17px;
+  }
+}

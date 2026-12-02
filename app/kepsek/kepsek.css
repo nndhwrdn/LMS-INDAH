@@ -1,0 +1,698 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.kepsek-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
+  color: #101828;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* SIDEBAR */
+.kepsek-sidebar {
+  width: 225px;
+  min-width: 225px;
+  height: 100vh;
+  background: #001126;
+  color: white;
+  padding: 24px 14px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+}
+
+.kepsek-logo {
+  font-size: 15px;
+  font-weight: 800;
+  padding: 0 10px;
+  margin-bottom: 35px;
+  letter-spacing: .3px;
+}
+
+.kepsek-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kepsek-navigation button,
+.kepsek-logout {
+  border: none;
+  background: transparent;
+  color: #d6deeb;
+  padding: 11px 12px;
+  border-radius: 5px;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: .2s;
+}
+
+.kepsek-navigation button span,
+.kepsek-logout span {
+  font-size: 17px;
+}
+
+.kepsek-navigation button:hover {
+  background: #17395f;
+  color: white;
+}
+
+.kepsek-navigation button.active {
+  background: #37628f;
+  color: white;
+  font-weight: 600;
+}
+
+.kepsek-logout {
+  margin-top: auto;
+  border-top: 1px solid #26364c;
+  border-radius: 0;
+  padding-top: 20px;
+}
+
+/* MAIN */
+.kepsek-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* TOPBAR */
+.kepsek-topbar {
+  height: 60px;
+  background: white;
+  border-bottom: 1px solid #e9edf2;
+  display: flex;
+  align-items: center;
+  padding: 0 30px;
+  gap: 25px;
+}
+
+.kepsek-school-name {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  width: 120px;
+}
+
+.kepsek-search {
+  height: 34px;
+  max-width: 500px;
+  flex: 1;
+  background: #f4f5f7;
+  border: 1px solid #dce1e8;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  gap: 9px;
+}
+
+.kepsek-search span {
+  font-size: 20px;
+  color: #667085;
+}
+
+.kepsek-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 11px;
+  color: #344054;
+}
+
+.kepsek-profile {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.kepsek-profile div:first-child {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 3px;
+}
+
+.kepsek-profile strong {
+  font-size: 11px;
+}
+
+.kepsek-profile small {
+  font-size: 8px;
+  color: #667085;
+}
+
+.kepsek-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #174477;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* CONTENT */
+.kepsek-content {
+  padding: 27px 30px 35px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.kepsek-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 15px;
+}
+
+.kepsek-heading h1 {
+  font-size: 23px;
+  margin: 0 0 6px;
+  color: #101828;
+}
+
+.kepsek-heading p {
+  color: #667085;
+  font-size: 11px;
+  margin: 0;
+}
+
+.kepsek-download {
+  background: #001126;
+  color: white;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kepsek-download:hover {
+  background: #17395f;
+}
+
+/* STATISTICS */
+.kepsek-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.kepsek-stat-card {
+  background: white;
+  border: 1px solid #e4e7ec;
+  border-radius: 9px;
+  padding: 15px;
+  min-height: 110px;
+  position: relative;
+}
+
+.stat-icon {
+  width: 31px;
+  height: 31px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.stat-icon.blue {
+  background: #dbeafe;
+  color: #2563a9;
+}
+
+.stat-icon.light-blue {
+  background: #dceeff;
+  color: #2563a9;
+}
+
+.stat-icon.gray {
+  background: #e9edf1;
+  color: #667085;
+}
+
+.stat-icon.red {
+  background: #fee4e2;
+  color: #dc4545;
+}
+
+.stat-growth,
+.stat-period {
+  position: absolute;
+  right: 13px;
+  top: 17px;
+  font-size: 9px;
+  color: #12a66a;
+  font-weight: 600;
+}
+
+.stat-period {
+  color: #667085;
+}
+
+.kepsek-stat-card small {
+  display: block;
+  color: #667085;
+  font-size: 10px;
+}
+
+.kepsek-stat-card h2 {
+  font-size: 21px;
+  margin: 4px 0 0;
+  color: #101828;
+}
+
+/* CHART SECTION */
+.kepsek-chart-section {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.kepsek-chart-card,
+.kepsek-average-card,
+.kepsek-graduation-card,
+.kepsek-table-card,
+.kepsek-detail-card {
+  background: white;
+  border: 1px solid #e4e7ec;
+  border-radius: 9px;
+  padding: 16px;
+}
+
+.kepsek-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.kepsek-card-heading h3 {
+  font-size: 12px;
+  margin: 0;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 13px;
+  font-size: 10px;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legend-ipa {
+  background: #001126;
+}
+
+.legend-ips {
+  background: #416a98;
+}
+
+/* BAR CHART */
+.kepsek-chart {
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 15px 20px 0;
+}
+
+.chart-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bars {
+  height: 135px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.chart-bar {
+  width: 17px;
+  min-height: 10px;
+}
+
+.chart-bar.ipa {
+  background: #001126;
+}
+
+.chart-bar.ips {
+  background: #416a98;
+}
+
+.chart-group strong {
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+/* SUMMARY */
+.kepsek-summary-column {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.kepsek-average-card {
+  background: #002452;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+}
+
+.kepsek-average-card small {
+  font-size: 9px;
+  color: #c5d6eb;
+  letter-spacing: .4px;
+}
+
+.kepsek-average-card h2 {
+  font-size: 30px;
+  margin: 10px 0 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.kepsek-average-card p {
+  font-size: 9px;
+  color: #b7d6fa;
+}
+
+.kepsek-average-card > span {
+  position: absolute;
+  font-size: 85px;
+  right: 4px;
+  bottom: -15px;
+  opacity: .1;
+}
+
+.kepsek-graduation-card {
+  flex: 1;
+}
+
+.kepsek-graduation-card small {
+  font-size: 10px;
+  color: #667085;
+}
+
+.kepsek-graduation-card h2 {
+  font-size: 27px;
+  margin: 9px 0;
+}
+
+.progress-track {
+  height: 5px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 92.8%;
+  height: 100%;
+  background: #001126;
+  border-radius: 10px;
+}
+
+/* TABLES */
+.kepsek-tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.kepsek-table-card {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.kepsek-card-heading button {
+  border: none;
+  background: transparent;
+  color: #416a98;
+  font-size: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kepsek-card-heading button.review-button {
+  color: #dc4545;
+}
+
+.kepsek-table-card table,
+.kepsek-detail-card table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  text-align: left;
+}
+
+.kepsek-table-card th,
+.kepsek-detail-card th {
+  color: #667085;
+  font-size: 9px;
+  background: #f8fafc;
+  padding: 11px 7px;
+  white-space: nowrap;
+}
+
+.kepsek-table-card td,
+.kepsek-detail-card td {
+  border-bottom: 1px solid #eaecf0;
+  padding: 12px 7px;
+  font-size: 10px;
+  color: #344054;
+  white-space: nowrap;
+}
+
+.student-number {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: #dbeafe;
+  color: #174477;
+  margin-right: 7px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.student-score {
+  background: #001126;
+  color: white;
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-size: 9px;
+}
+
+.attention-badge {
+  background: #fee4e2;
+  color: #c92a2a;
+  padding: 5px 8px;
+  border-radius: 12px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.kepsek-empty {
+  font-size: 12px;
+  color: #667085;
+  padding: 15px 0;
+}
+
+/* DEPARTMENT */
+.kepsek-departments h3 {
+  font-size: 13px;
+  margin: 0 0 13px;
+}
+
+.department-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.department-card {
+  background: white;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  padding: 13px;
+  position: relative;
+  min-height: 105px;
+}
+
+.department-icon {
+  width: 27px;
+  height: 27px;
+  background: #edf2f7;
+  color: #416a98;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.department-card > strong {
+  position: absolute;
+  right: 12px;
+  top: 20px;
+  font-size: 12px;
+}
+
+.department-card h4 {
+  margin: 0 0 5px;
+  font-size: 11px;
+}
+
+.department-card small {
+  color: #667085;
+  font-size: 9px;
+}
+
+/* DETAIL PAGE */
+.kepsek-detail-card {
+  min-height: 350px;
+  overflow-x: auto;
+}
+
+.kepsek-detail-card h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.detail-description {
+  color: #667085;
+  font-size: 11px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+  .kepsek-sidebar {
+    width: 190px;
+    min-width: 190px;
+  }
+
+  .kepsek-content {
+    padding: 22px 18px;
+  }
+
+  .kepsek-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kepsek-tables {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .kepsek-sidebar {
+    width: 65px;
+    min-width: 65px;
+    padding: 20px 8px;
+  }
+
+  .kepsek-logo {
+    font-size: 9px;
+    padding: 0;
+    text-align: center;
+  }
+
+  .kepsek-navigation button,
+  .kepsek-logout {
+    justify-content: center;
+    font-size: 0;
+    padding: 12px 5px;
+  }
+
+  .kepsek-navigation button span,
+  .kepsek-logout span {
+    font-size: 18px;
+  }
+
+  .kepsek-topbar {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .kepsek-school-name {
+    display: none;
+  }
+
+  .kepsek-profile strong {
+    font-size: 9px;
+  }
+
+  .kepsek-content {
+    padding: 20px 12px;
+  }
+
+  .kepsek-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kepsek-heading h1 {
+    font-size: 19px;
+  }
+
+  .kepsek-stats {
+    gap: 9px;
+  }
+
+  .kepsek-stat-card {
+    padding: 11px;
+  }
+
+  .kepsek-chart-section {
+    grid-template-columns: 1fr;
+  }
+
+  .kepsek-summary-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .department-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

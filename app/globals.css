@@ -1,0 +1,364 @@
+/* ========================================
+   GLOBAL RESET
+======================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f8f9fb;
+  color: #111827;
+}
+
+
+/* ========================================
+   LOGIN PAGE
+======================================== */
+
+.login-page {
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #f8f9fb;
+
+  padding: 30px;
+}
+
+
+/* ========================================
+   LOGIN CONTAINER
+======================================== */
+
+.login-container {
+  width: 100%;
+  max-width: 408px;
+
+  min-height: 470px;
+
+  background: #ffffff;
+
+  border: 1px solid #dce1e7;
+
+  padding: 40px;
+
+  box-shadow: none;
+}
+
+
+/* ========================================
+   LOGIN HEADER
+======================================== */
+
+.login-header {
+  width: 100%;
+  height: 93px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 16px 28px;
+
+  background: #020c25;
+
+  border-radius: 15px;
+
+  gap: 20px;
+}
+
+
+/* ========================================
+   LOGO
+======================================== */
+
+.login-logo {
+  width: 58px;
+  height: 58px;
+
+  object-fit: contain;
+
+  flex-shrink: 0;
+}
+
+
+/* ========================================
+   HEADER TITLE
+======================================== */
+
+.login-title {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: 5px;
+}
+
+.login-title h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 18px;
+  font-weight: 500;
+
+  line-height: 1.2;
+}
+
+.login-title p {
+  margin: 0;
+
+  color: #c8ced9;
+
+  font-size: 11px;
+  font-weight: 400;
+
+  line-height: 1.2;
+}
+
+
+/* ========================================
+   LOGIN FORM
+======================================== */
+
+.login-form {
+  width: 100%;
+
+  margin-top: 32px;
+}
+
+
+/* ========================================
+   FORM GROUP
+======================================== */
+
+.form-group {
+  width: 100%;
+
+  margin-bottom: 17px;
+}
+
+
+/* ========================================
+   LABEL
+======================================== */
+
+.form-group label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #111827;
+
+  font-size: 10px;
+  font-weight: 500;
+
+  line-height: 1.2;
+}
+
+
+/* ========================================
+   INPUT
+======================================== */
+
+.form-group input {
+  width: 100%;
+  height: 35px;
+
+  padding: 0 12px;
+
+  background: #ffffff;
+
+  border: 1px solid #cfd3d8;
+
+  border-radius: 8px;
+
+  outline: none;
+
+  color: #111827;
+
+  font-size: 10px;
+  font-weight: 400;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+/* Placeholder */
+
+.form-group input::placeholder {
+  color: #a5a9ae;
+}
+
+
+/* Input ketika diklik */
+
+.form-group input:focus {
+  border-color: #020c25;
+
+  box-shadow: 0 0 0 2px rgba(2, 12, 37, 0.08);
+}
+
+
+/* ========================================
+   FORGOT PASSWORD
+======================================== */
+
+.forgot-password {
+  width: 100%;
+
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: -7px;
+}
+
+.forgot-password a {
+  color: #075bd8;
+
+  font-size: 9px;
+  font-weight: 400;
+
+  text-decoration: none;
+
+  cursor: pointer;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
+
+
+/* ========================================
+   LOGIN BUTTON
+======================================== */
+
+.login-button {
+  width: 100%;
+  height: 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  margin-top: 50px;
+
+  padding: 0;
+
+  border: none;
+
+  border-radius: 2px;
+
+  background: #020c25;
+
+  color: #ffffff;
+
+  font-size: 9px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease;
+}
+
+
+/* Arrow */
+
+.login-button span {
+  font-size: 11px;
+
+  line-height: 1;
+}
+
+
+/* Hover */
+
+.login-button:hover {
+  background: #071a42;
+}
+
+
+/* Active */
+
+.login-button:active {
+  transform: translateY(1px);
+}
+
+
+/* Disabled / Loading */
+
+.login-button:disabled {
+  background: #6b7280;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 20px;
+  }
+
+  .login-container {
+    max-width: 408px;
+
+    padding: 30px;
+  }
+}
+
+
+@media (max-width: 420px) {
+  .login-page {
+    padding: 15px;
+  }
+
+  .login-container {
+    padding: 24px;
+  }
+
+  .login-header {
+    height: 85px;
+
+    padding: 14px 18px;
+
+    gap: 14px;
+  }
+
+  .login-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .login-title h1 {
+    font-size: 16px;
+  }
+
+  .login-title p {
+    font-size: 10px;
+  }
+}

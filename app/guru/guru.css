@@ -1,0 +1,667 @@
+/* =========================================================
+   GURU PAGE - FULL CSS
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f6fb;
+  color: #10233f;
+}
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+
+.guru-layout {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  background: #f3f6fb;
+}
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.guru-sidebar {
+  width: 235px;
+  min-width: 235px;
+  min-height: 100vh;
+  background: #00152e;
+  color: white;
+  padding: 25px 15px 20px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+}
+
+/* LOGO */
+
+.guru-logo {
+  padding: 5px 18px 28px;
+}
+
+.logo-cn {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.logo-text {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* MENU */
+
+.guru-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guru-menu-item {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #e7eef8;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.guru-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.guru-menu-item.active {
+  background: #20386f;
+  color: white;
+}
+
+.menu-icon {
+  width: 18px;
+  font-size: 16px;
+  text-align: center;
+}
+
+/* SIDEBAR BOTTOM */
+
+.sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.materi-button,
+.logout-button {
+  width: 100%;
+  min-height: 43px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.materi-button {
+  background: white;
+  color: #102d58;
+  border: none;
+}
+
+.materi-button:hover {
+  background: #e9f0ff;
+}
+
+.logout-button {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.logout-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.materi-button span,
+.logout-button span {
+  margin-right: 6px;
+}
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.guru-main {
+  margin-left: 235px;
+  width: calc(100% - 235px);
+  min-height: 100vh;
+}
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.guru-topbar {
+  height: 70px;
+  width: 100%;
+  background: #002858;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  color: white;
+}
+
+/* SEARCH */
+
+.search-box {
+  width: 360px;
+  height: 39px;
+  background: white;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.search-icon {
+  color: #52647d;
+  font-size: 19px;
+  margin-right: 7px;
+}
+
+.search-box input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #243754;
+}
+
+.search-box input::placeholder {
+  color: #7c8797;
+}
+
+/* PROFILE */
+
+.guru-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: white;
+  color: #12366c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.profile-role {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.profile-info strong {
+  font-size: 14px;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.guru-content {
+  padding: 32px;
+  max-width: 1500px;
+}
+
+/* WELCOME */
+
+.welcome-section {
+  margin-bottom: 25px;
+}
+
+.welcome-section h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #112744;
+}
+
+.subtitle {
+  margin: 4px 0 15px;
+  color: #52657f;
+  font-size: 15px;
+}
+
+.welcome-section h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  color: #102744;
+}
+
+.welcome-text {
+  margin: 0;
+  color: #52657f;
+  font-size: 14px;
+}
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #dce4ee;
+  border-radius: 12px;
+  min-height: 115px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  box-shadow: 0 3px 12px rgba(20, 45, 80, 0.04);
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 11px;
+  background: #e9f0ff;
+  color: #17478d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stat-info span {
+  color: #65748a;
+  font-size: 13px;
+}
+
+.stat-info strong {
+  color: #112744;
+  font-size: 25px;
+}
+
+.stat-info small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #68778b;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.content-card {
+  background: white;
+  border: 1px solid #dce4ee;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(20, 45, 80, 0.04);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-header h3 {
+  margin: 0 0 4px;
+  color: #122a48;
+  font-size: 20px;
+}
+
+.card-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.see-all {
+  background: transparent;
+  border: none;
+  color: #24579d;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* =========================================================
+   SCHEDULE
+========================================================= */
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-item {
+  min-height: 80px;
+  border-top: 1px solid #edf1f6;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.schedule-item:first-child {
+  border-top: none;
+}
+
+.schedule-time {
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.schedule-time strong {
+  font-size: 14px;
+  color: #17345b;
+}
+
+.schedule-time span {
+  font-size: 12px;
+  color: #8995a5;
+}
+
+.schedule-line {
+  width: 4px;
+  height: 42px;
+  border-radius: 5px;
+  background: #245aa2;
+}
+
+.schedule-detail {
+  flex: 1;
+}
+
+.schedule-detail h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: #172f50;
+}
+
+.schedule-detail p {
+  margin: 0;
+  font-size: 12px;
+  color: #7a8798;
+}
+
+.schedule-room {
+  font-size: 12px;
+  color: #536b89;
+  background: #f1f5fb;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   BOTTOM GRID
+========================================================= */
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+}
+
+.bottom-grid .content-card {
+  margin-bottom: 0;
+}
+
+/* =========================================================
+   ACTIVITY
+========================================================= */
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: flex;
+  gap: 13px;
+  padding: 13px 0;
+  border-top: 1px solid #edf1f6;
+}
+
+.activity-item:first-child {
+  border-top: none;
+}
+
+.activity-icon {
+  min-width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #eaf1ff;
+  color: #205499;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.activity-item strong {
+  display: block;
+  color: #233c5c;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.activity-item p {
+  margin: 0 0 3px;
+  font-size: 12px;
+  color: #738198;
+}
+
+.activity-item small {
+  font-size: 11px;
+  color: #a0a9b6;
+}
+
+/* =========================================================
+   QUICK ACTION
+========================================================= */
+
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-actions button {
+  width: 100%;
+  border: 1px solid #e0e6ef;
+  background: #f9fbfe;
+  border-radius: 9px;
+  min-height: 60px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.quick-actions button:hover {
+  background: #eef4ff;
+  border-color: #cbd9ed;
+}
+
+.quick-actions button > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #e7efff;
+  color: #21569a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.quick-actions button div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.quick-actions strong {
+  font-size: 13px;
+  color: #1c3555;
+}
+
+.quick-actions small {
+  font-size: 11px;
+  color: #78869a;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .guru-sidebar {
+    width: 190px;
+    min-width: 190px;
+  }
+
+  .guru-main {
+    margin-left: 190px;
+    width: calc(100% - 190px);
+  }
+
+  .guru-content {
+    padding: 22px;
+  }
+
+  .search-box {
+    width: 240px;
+  }
+
+  .profile-info {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .guru-sidebar {
+    width: 70px;
+    min-width: 70px;
+    padding: 20px 10px;
+  }
+
+  .guru-main {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .guru-logo {
+    padding: 5px 10px 25px;
+  }
+
+  .guru-menu-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .guru-menu-item span:last-child {
+    display: none;
+  }
+
+  .sidebar-bottom button {
+    font-size: 0;
+  }
+
+  .sidebar-bottom button span {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .guru-topbar {
+    padding: 0 15px;
+  }
+
+  .search-box {
+    width: 180px;
+  }
+
+  .guru-content {
+    padding: 18px;
+  }
+
+  .schedule-room {
+    display: none;
+  }
+}
