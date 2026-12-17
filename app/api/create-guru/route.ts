@@ -9,13 +9,20 @@ export async function POST(request: NextRequest) {
   try {
     await connectDB();
 
-    console.log("MongoDB berhasil terhubung");
-
     const body = await request.json();
 
-    const { name, email, password } = body;
+    // VALIDASI INPUT
+    const name =
+      typeof body.name === "string" ? body.name.trim() : "";
 
-    // VALIDASI
+    const email =
+      typeof body.email === "string"
+        ? body.email.trim().toLowerCase()
+        : "";
+
+    const password =
+      typeof body.password === "string" ? body.password : "";
+
     if (!name || !email || !password) {
       return NextResponse.json(
         {
@@ -26,40 +33,55 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // NORMALISASI DATA
-    const normalizedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // USERNAME OTOMATIS DARI EMAIL
-    const username = normalizedEmail.split("@")[0];
-
-    // CEK EMAIL
-    const existingEmail = await User.findOne({
-      email: normalizedEmail,
-    });
-
-    if (existingEmail) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email sudah terdaftar",
+          message: "Format email tidak valid",
         },
         { status: 400 }
       );
     }
 
+    if (password.length < 6) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Password minimal 6 karakter",
+        },
+        { status: 400 }
+      );
+    }
+
+    // MEMBUAT USERNAME DARI EMAIL
+    const username = email.split("@")[0];
+
+    // CEK EMAIL
+    const existingEmail = await User.findOne({ email });
+
+    if (existingEmail) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            existingEmail.role === "GURU"
+              ? "Akun guru dengan email ini sudah terdaftar"
+              : "Email sudah digunakan oleh akun lain",
+        },
+        { status: 409 }
+      );
+    }
+
     // CEK USERNAME
-    const existingUsername = await User.findOne({
-      username,
-    });
+    const existingUsername = await User.findOne({ username });
 
     if (existingUsername) {
       return NextResponse.json(
         {
           success: false,
-          message: "Username dari email ini sudah digunakan",
+          message: "Username sudah digunakan",
         },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
@@ -68,16 +90,12 @@ export async function POST(request: NextRequest) {
 
     // SIMPAN AKUN GURU
     const guru = await User.create({
-      name: normalizedName,
+      name,
       username,
-      email: normalizedEmail,
+      email,
       password: hashedPassword,
       role: "GURU",
     });
-
-    console.log("Akun guru berhasil dibuat");
-    console.log("Email:", guru.email);
-    console.log("Role:", guru.role);
 
     return NextResponse.json(
       {
@@ -93,6 +111,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
+
   } catch (error) {
     console.error("CREATE GURU ERROR:", error);
 

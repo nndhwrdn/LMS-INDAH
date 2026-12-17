@@ -1,42 +1,333 @@
 
 "use client";
 
-import { useState , useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import "./admin.css";
+
+/* =====================================================
+   TYPE DATA
+===================================================== */
 
 type Menu =
   | "dashboard"
-  | "akademik"
+  | "kelas"
   | "siswa"
-  | "pengguna"
-  | "aktivitas"
-  | "rekap";
+  | "guru"
+  | "mapel"
+  | "laporan"
+  | "aktivitas";
 
 type RowData = {
-  id: number;
-  [key: string]: string | number;
+  id: string;
+  [key: string]: string;
+};
+
+type DataState = {
+  kelas: RowData[];
+  siswa: RowData[];
+  guru: RowData[];
+  mapel: RowData[];
+  aktivitas: RowData[];
 };
 
 const menuItems: { id: Menu; label: string; icon: string }[] = [
   { id: "dashboard", label: "Dashboard", icon: "▦" },
-  { id: "akademik", label: "Manajemen Akademik", icon: "▤" },
-  { id: "siswa", label: "Manajemen Siswa & Kelas", icon: "♙" },
-  { id: "pengguna", label: "Manajemen Pengguna", icon: "♧" },
-  { id: "aktivitas", label: "Aktivitas Guru", icon: "◷" },
-  { id: "rekap", label: "Rekap Aktivitas", icon: "▥" },
+  { id: "kelas", label: "Data Kelas", icon: "▤" },
+  { id: "siswa", label: "Data Siswa", icon: "♙" },
+  { id: "guru", label: "Data Guru", icon: "♧" },
+  { id: "mapel", label: "Data Mata Pelajaran", icon: "▣" },
+  { id: "laporan", label: "Generate Laporan", icon: "▥" },
+  { id: "aktivitas", label: "Monitoring Aktivitas", icon: "◷" },
 ];
+
+/* =====================================================
+   DATA AWAL
+===================================================== */
+
+const initialKelas: RowData[] = [
+  {
+    id: "kelas-1",
+    "Nama Kelas": "X PPLG 1",
+    "Wali Kelas": "Suci Indah Sari",
+    "Jumlah Siswa": "32",
+  },
+  {
+    id: "kelas-2",
+    "Nama Kelas": "XI PPLG 1",
+    "Wali Kelas": "Budi Pratama",
+    "Jumlah Siswa": "30",
+  },
+  {
+    id: "kelas-3",
+    "Nama Kelas": "XII PPLG 1",
+    "Wali Kelas": "Ahmad Hidayat",
+    "Jumlah Siswa": "34",
+  },
+];
+
+const initialSiswa: RowData[] = [
+  {
+    id: "siswa-1",
+    NISN: "0012345678",
+    "Nama Siswa": "Ahmad Al-Ghifari",
+    Kelas: "XII PPLG 1",
+  },
+  {
+    id: "siswa-2",
+    NISN: "0087654321",
+    "Nama Siswa": "Bella Safira",
+    Kelas: "XI PPLG 1",
+  },
+  {
+    id: "siswa-3",
+    NISN: "0054321678",
+    "Nama Siswa": "Citra Putri",
+    Kelas: "X PPLG 1",
+  },
+];
+
+const initialGuru: RowData[] = [
+  {
+    id: "guru-1",
+    "Nama Guru": "Suci Indah Sari",
+    Email: "suci@citranegara.sch.id",
+    "Mata Pelajaran": "Matematika",
+  },
+  {
+    id: "guru-2",
+    "Nama Guru": "Budi Pratama",
+    Email: "budi@citranegara.sch.id",
+    "Mata Pelajaran": "Pemrograman Web",
+  },
+  {
+    id: "guru-3",
+    "Nama Guru": "Ahmad Hidayat",
+    Email: "ahmad@citranegara.sch.id",
+    "Mata Pelajaran": "Bahasa Indonesia",
+  },
+];
+
+const initialMapel: RowData[] = [
+  {
+    id: "mapel-1",
+    "Nama Mata Pelajaran": "Matematika",
+    "Kode Mapel": "MTK001",
+    "Guru Pengampu": "Suci Indah Sari",
+  },
+  {
+    id: "mapel-2",
+    "Nama Mata Pelajaran": "Bahasa Indonesia",
+    "Kode Mapel": "BIN001",
+    "Guru Pengampu": "Ahmad Hidayat",
+  },
+  {
+    id: "mapel-3",
+    "Nama Mata Pelajaran": "Pemrograman Web",
+    "Kode Mapel": "PPLG001",
+    "Guru Pengampu": "Budi Pratama",
+  },
+];
+
+/* =====================================================
+   DATA AKTIVITAS GURU DAN MURID
+===================================================== */
+
+const initialAktivitas: RowData[] = [
+  {
+    id: "aktivitas-1",
+    "Nama Pengguna": "Suci Indah Sari",
+    Role: "Guru",
+    Aktivitas: "Menambahkan Materi",
+    "Mata Pelajaran": "Matematika",
+    Waktu: "10 Menit Lalu",
+  },
+  {
+    id: "aktivitas-2",
+    "Nama Pengguna": "Budi Pratama",
+    Role: "Guru",
+    Aktivitas: "Membuat Kuis",
+    "Mata Pelajaran": "Pemrograman Web",
+    Waktu: "30 Menit Lalu",
+  },
+  {
+    id: "aktivitas-3",
+    "Nama Pengguna": "Ahmad Hidayat",
+    Role: "Guru",
+    Aktivitas: "Membuat Tugas",
+    "Mata Pelajaran": "Bahasa Indonesia",
+    Waktu: "45 Menit Lalu",
+  },
+  {
+    id: "aktivitas-4",
+    "Nama Pengguna": "Ahmad Al-Ghifari",
+    Role: "Murid",
+    Aktivitas: "Melihat Materi",
+    "Mata Pelajaran": "Matematika",
+    Waktu: "1 Jam Lalu",
+  },
+  {
+    id: "aktivitas-5",
+    "Nama Pengguna": "Bella Safira",
+    Role: "Murid",
+    Aktivitas: "Mengerjakan Kuis",
+    "Mata Pelajaran": "Bahasa Indonesia",
+    Waktu: "2 Jam Lalu",
+  },
+  {
+    id: "aktivitas-6",
+    "Nama Pengguna": "Citra Putri",
+    Role: "Murid",
+    Aktivitas: "Mengumpulkan Tugas",
+    "Mata Pelajaran": "Pemrograman Web",
+    Waktu: "3 Jam Lalu",
+  },
+];
+
+/* =====================================================
+   MENYESUAIKAN DATA AKTIVITAS LAMA
+===================================================== */
+
+function normalizeAktivitas(data: RowData[]): RowData[] {
+  return data.map((item) => ({
+    ...item,
+    "Nama Pengguna":
+      item["Nama Pengguna"] || item["Nama Guru"] || "",
+    Role: item.Role || "Guru",
+    Aktivitas: item.Aktivitas || "",
+    "Mata Pelajaran": item["Mata Pelajaran"] || "",
+    Waktu: item.Waktu || "",
+  }));
+}
+
+/* =====================================================
+   MEMBERSIHKAN DATA GURU LAMA
+===================================================== */
+
+function normalizeGuru(data: RowData[]): RowData[] {
+  return data.map((item) => {
+    const { Status, ...guruTanpaStatus } = item;
+    return guruTanpaStatus;
+  });
+}
+
+/* =====================================================
+   LOCAL STORAGE
+===================================================== */
+
+function usePersistentData(
+  key: string,
+  initialData: RowData[]
+): [RowData[], Dispatch<SetStateAction<RowData[]>>] {
+  const [data, setData] = useState<RowData[]>(initialData);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedData = localStorage.getItem(key);
+
+      if (savedData !== null) {
+        const parsedData = JSON.parse(savedData);
+
+        if (Array.isArray(parsedData)) {
+          if (key === "lms_admin_aktivitas") {
+            const normalized = normalizeAktivitas(parsedData);
+
+            const sudahAdaMurid = normalized.some(
+              (item) => item.Role === "Murid"
+            );
+
+            const dataAktivitas = sudahAdaMurid
+              ? normalized
+              : [
+                  ...normalized,
+                  ...initialAktivitas.filter(
+                    (item) => item.Role === "Murid"
+                  ),
+                ];
+
+            setData(dataAktivitas);
+
+            localStorage.setItem(
+              key,
+              JSON.stringify(dataAktivitas)
+            );
+          } else if (key === "lms_admin_guru") {
+            const cleanedGuru = normalizeGuru(parsedData);
+
+            setData(cleanedGuru);
+
+            localStorage.setItem(
+              key,
+              JSON.stringify(cleanedGuru)
+            );
+          } else {
+            setData(parsedData);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Gagal membaca data:", error);
+    }
+
+    setLoaded(true);
+  }, [key]);
+
+  useEffect(() => {
+    if (!loaded) return;
+
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.error("Gagal menyimpan data:", error);
+      alert("Data gagal disimpan. Periksa kapasitas penyimpanan browser.");
+    }
+  }, [data, key, loaded]);
+
+  return [data, setData];
+}
+
+/* =====================================================
+   ADMIN PAGE
+===================================================== */
 
 export default function AdminPage() {
   const [activeMenu, setActiveMenu] = useState<Menu>("dashboard");
-
   const [search, setSearch] = useState("");
+
+  const [kelas, setKelas] = usePersistentData(
+    "lms_admin_kelas",
+    initialKelas
+  );
+
+  const [siswa, setSiswa] = usePersistentData(
+    "lms_admin_siswa",
+    initialSiswa
+  );
+
+  const [guru, setGuru] = usePersistentData(
+    "lms_admin_guru",
+    initialGuru
+  );
+
+  const [mapel, setMapel] = usePersistentData(
+    "lms_admin_mapel",
+    initialMapel
+  );
+
+  const [aktivitas, setAktivitas] = usePersistentData(
+    "lms_admin_aktivitas",
+    initialAktivitas
+  );
+
+  const changeMenu = (menu: Menu) => {
+    setActiveMenu(menu);
+    setSearch("");
+  };
 
   return (
     <div className="admin-layout">
-
-      {/* SIDEBAR */}
       <aside className="admin-sidebar">
-
         <div className="brand">
           <div className="brand-title">CITRA NEGARA</div>
           <div className="brand-subtitle">E-Learning System</div>
@@ -49,10 +340,7 @@ export default function AdminPage() {
               className={`sidebar-item ${
                 activeMenu === item.id ? "active" : ""
               }`}
-              onClick={() => {
-                setActiveMenu(item.id);
-                setSearch("");
-              }}
+              onClick={() => changeMenu(item.id)}
             >
               <span className="admin-menu-icon">{item.icon}</span>
               <span>{item.label}</span>
@@ -67,15 +355,10 @@ export default function AdminPage() {
           <span className="sidebar-icon">⇥</span>
           Logout
         </button>
-
       </aside>
 
-      {/* MAIN */}
       <main className="admin-main">
-
-        {/* TOPBAR */}
         <header className="admin-topbar">
-
           <div className="search-box">
             <span>⌕</span>
             <input
@@ -88,39 +371,98 @@ export default function AdminPage() {
 
           <div className="topbar-right">
             <div className="admin-profile">
-              <div className="profile-avatar">A</div>
+              <div className="profile-avatar">GH</div>
               <div>
-                <strong>Axel</strong>
+                <strong>Gofar Hilman</strong>
                 <small>Administrator</small>
               </div>
             </div>
           </div>
-
         </header>
 
-        {/* CONTENT */}
-        {activeMenu === "dashboard" && <Dashboard />}
+        {activeMenu === "dashboard" && (
+          <Dashboard
+            kelas={kelas}
+            siswa={siswa}
+            guru={guru}
+            mapel={mapel}
+            aktivitas={aktivitas}
+          />
+        )}
 
-        {activeMenu === "akademik" && (
-          <Akademik search={search} />
+        {activeMenu === "kelas" && (
+          <DataManager
+            title="Data Kelas"
+            subtitle="Kelola seluruh data kelas sekolah."
+            addLabel="Tambah Kelas"
+            columns={["Nama Kelas", "Wali Kelas", "Jumlah Siswa"]}
+            data={kelas}
+            setData={setKelas}
+            search={search}
+          />
         )}
 
         {activeMenu === "siswa" && (
-          <SiswaKelas search={search} />
+          <DataManager
+            title="Data Siswa"
+            subtitle="Kelola informasi seluruh siswa."
+            addLabel="Tambah Siswa"
+            columns={["NISN", "Nama Siswa", "Kelas"]}
+            data={siswa}
+            setData={setSiswa}
+            search={search}
+          />
         )}
 
-        {activeMenu === "pengguna" && (
-          <ManajemenPengguna search={search} />
+        {activeMenu === "guru" && (
+          <DataManager
+            title="Data Guru"
+            subtitle="Kelola informasi seluruh guru."
+            addLabel="Tambah Guru"
+            columns={[
+              "Nama Guru",
+              "Email",
+              "Mata Pelajaran",
+            ]}
+            data={guru}
+            setData={setGuru}
+            search={search}
+          />
+        )}
+
+        {activeMenu === "mapel" && (
+          <DataManager
+            title="Data Mata Pelajaran"
+            subtitle="Kelola mata pelajaran yang tersedia di sekolah."
+            addLabel="Tambah Mapel"
+            columns={[
+              "Nama Mata Pelajaran",
+              "Kode Mapel",
+              "Guru Pengampu",
+            ]}
+            data={mapel}
+            setData={setMapel}
+            search={search}
+          />
         )}
 
         {activeMenu === "aktivitas" && (
-          <AktivitasGuru />
+          <RiwayatAktivitas
+            data={aktivitas}
+            setData={setAktivitas}
+            search={search}
+          />
         )}
 
-        {activeMenu === "rekap" && (
-          <RekapAktivitas />
+        {activeMenu === "laporan" && (
+          <GenerateLaporan
+            kelas={kelas}
+            siswa={siswa}
+            guru={guru}
+            mapel={mapel}
+            aktivitas={aktivitas}
+          />
         )}
-
       </main>
     </div>
   );
@@ -130,537 +472,76 @@ export default function AdminPage() {
    DASHBOARD
 ===================================================== */
 
-function Dashboard() {
-  const activities = [
-    {
-      icon: "▤",
-      title: "Bambang Haryadi",
-      description: "Mengunggah materi Matematika",
-      time: "10 menit yang lalu",
-    },
-    {
-      icon: "✎",
-      title: "Siti Dahlia",
-      description: "Membuat Quiz Bahasa Inggris",
-      time: "30 menit yang lalu",
-    },
-    {
-      icon: "✓",
-      title: "Rudi Khoirudin",
-      description: "Menyelesaikan penilaian tugas",
-      time: "1 jam yang lalu",
-    },
-    {
-      icon: "▣",
-      title: "Yudi Haryono",
-      description: "Membuat ujian baru",
-      time: "2 jam yang lalu",
-    },
-  ];
-
+function Dashboard({
+  kelas,
+  siswa,
+  guru,
+  mapel,
+  aktivitas,
+}: {
+  kelas: RowData[];
+  siswa: RowData[];
+  guru: RowData[];
+  mapel: RowData[];
+  aktivitas: RowData[];
+}) {
   return (
     <section className="content">
-
       <PageTitle
         title="SELAMAT DATANG, ADMIN!"
         subtitle="Kelola dan pantau aktivitas E-Learning Citra Negara."
       />
 
       <div className="stats-grid">
-        <StatCard icon="♙" title="Total Guru" value="124" />
-        <StatCard icon="♧" title="Total Siswa" value="1,482" />
-        <StatCard icon="▤" title="Total Kelas" value="36" />
-        <StatCard icon="▥" title="Total Mapel" value="48" />
+        <StatCard icon="♙" title="Total Guru" value={String(guru.length)} />
+        <StatCard icon="♧" title="Total Siswa" value={String(siswa.length)} />
+        <StatCard icon="▤" title="Total Kelas" value={String(kelas.length)} />
+        <StatCard icon="▥" title="Total Mapel" value={String(mapel.length)} />
       </div>
 
       <div className="panel dashboard-data-panel">
-
         <div className="panel-header">
           <div>
             <h3>Aktivitas Terbaru</h3>
-            <p>Aktivitas terbaru pengguna E-Learning.</p>
+            <p>Riwayat aktivitas Guru dan Murid E-Learning.</p>
           </div>
 
           <span className="live">● Terbaru</span>
         </div>
 
         <div className="dashboard-data-list">
-          {activities.map((item, index) => (
-            <div className="activity-item" key={index}>
+          {aktivitas.length === 0 ? (
+            <p>Belum ada aktivitas.</p>
+          ) : (
+            aktivitas.slice(-5).reverse().map((item) => (
+              <div className="activity-item" key={item.id}>
+                <div className="activity-icon">◷</div>
 
-              <div className="activity-icon">
-                {item.icon}
-              </div>
+                <div className="activity-text">
+                  <div>
+                    <strong>
+                      {item["Nama Pengguna"] || item["Nama Guru"]}
+                    </strong>{" "}
+                    <span>
+                      ({item.Role || "Guru"}) - {item.Aktivitas}
+                      {" - "}
+                      {item["Mata Pelajaran"]}
+                    </span>
+                  </div>
 
-              <div className="activity-text">
-                <div>
-                  <strong>{item.title}</strong>{" "}
-                  <span>{item.description}</span>
+                  <small>{item.Waktu}</small>
                 </div>
-
-                <small>{item.time}</small>
               </div>
-
-            </div>
-          ))}
+            ))
+          )}
         </div>
-
       </div>
-
     </section>
   );
 }
 
 /* =====================================================
-   MANAJEMEN AKADEMIK
-===================================================== */
-
-function Akademik({ search }: { search: string }) {
-  const [tab, setTab] = useState("mapel");
-
-  return (
-    <section className="content">
-
-      <PageTitle
-        title="Manajemen Akademik"
-        subtitle="Kelola data akademik sekolah."
-      />
-
-      <div className="tabs">
-        <button
-          className={tab === "mapel" ? "tab-active" : ""}
-          onClick={() => setTab("mapel")}
-        >
-          Mata Pelajaran
-        </button>
-
-        <button
-          className={tab === "tahun" ? "tab-active" : ""}
-          onClick={() => setTab("tahun")}
-        >
-          Tahun Ajaran
-        </button>
-
-        <button
-          className={tab === "semester" ? "tab-active" : ""}
-          onClick={() => setTab("semester")}
-        >
-          Semester
-        </button>
-      </div>
-
-      {tab === "mapel" && (
-        <DataManager
-          title="Data Mata Pelajaran"
-          subtitle="Kelola mata pelajaran yang tersedia di sekolah."
-          addLabel="Tambah Mapel"
-          search={search}
-          columns={["Nama Mata Pelajaran", "Kode Mapel", "Guru Pengampu"]}
-          initialData={[
-            {
-              id: 1,
-              "Nama Mata Pelajaran": "Matematika",
-              "Kode Mapel": "MTK001",
-              "Guru Pengampu": "Suci Indah Sari",
-            },
-            {
-              id: 2,
-              "Nama Mata Pelajaran": "Bahasa Indonesia",
-              "Kode Mapel": "BIN001",
-              "Guru Pengampu": "Ahmad Hidayat",
-            },
-            {
-              id: 3,
-              "Nama Mata Pelajaran": "Pemrograman Web",
-              "Kode Mapel": "PPLG001",
-              "Guru Pengampu": "Budi Pratama",
-            },
-          ]}
-        />
-      )}
-
-      {tab === "tahun" && (
-        <DataManager
-          title="Data Tahun Ajaran"
-          subtitle="Kelola periode tahun ajaran sekolah."
-          addLabel="Tambah Tahun Ajaran"
-          search={search}
-          columns={["Tahun Ajaran", "Tanggal Mulai", "Tanggal Selesai", "Status"]}
-          initialData={[
-            {
-              id: 1,
-              "Tahun Ajaran": "2025/2026",
-              "Tanggal Mulai": "14 Juli 2025",
-              "Tanggal Selesai": "20 Juni 2026",
-              Status: "Selesai",
-            },
-            {
-              id: 2,
-              "Tahun Ajaran": "2026/2027",
-              "Tanggal Mulai": "13 Juli 2026",
-              "Tanggal Selesai": "19 Juni 2027",
-              Status: "Aktif",
-            },
-          ]}
-        />
-      )}
-
-      {tab === "semester" && (
-        <DataManager
-          title="Data Semester"
-          subtitle="Kelola semester pembelajaran."
-          addLabel="Tambah Semester"
-          search={search}
-          columns={["Nama Semester", "Tahun Ajaran", "Status"]}
-          initialData={[
-            {
-              id: 1,
-              "Nama Semester": "Ganjil",
-              "Tahun Ajaran": "2026/2027",
-              Status: "Selesai",
-            },
-            {
-              id: 2,
-              "Nama Semester": "Genap",
-              "Tahun Ajaran": "2026/2027",
-              Status: "Aktif",
-            },
-          ]}
-        />
-      )}
-
-    </section>
-  );
-}
-
-/* =====================================================
-   MANAJEMEN SISWA & KELAS
-===================================================== */
-
-function SiswaKelas({ search }: { search: string }) {
-  const [tab, setTab] = useState("siswa");
-
-  return (
-    <section className="content">
-
-      <PageTitle
-        title="Manajemen Siswa & Kelas"
-        subtitle="Kelola data siswa dan kelas sekolah."
-      />
-
-      <div className="stats-grid">
-        <StatCard icon="♧" title="Total Siswa" value="1,482" />
-        <StatCard icon="▤" title="Total Kelas" value="36" />
-      </div>
-
-      <div className="tabs">
-        <button
-          className={tab === "siswa" ? "tab-active" : ""}
-          onClick={() => setTab("siswa")}
-        >
-          Data Siswa
-        </button>
-
-        <button
-          className={tab === "kelas" ? "tab-active" : ""}
-          onClick={() => setTab("kelas")}
-        >
-          Data Kelas
-        </button>
-      </div>
-
-      {tab === "siswa" && (
-        <DataManager
-          title="Daftar Siswa"
-          subtitle="Kelola informasi siswa."
-          addLabel="Tambah Siswa"
-          search={search}
-          columns={["NISN", "Nama Siswa", "Kelas", "Status"]}
-          initialData={[
-            {
-              id: 1,
-              NISN: "0012345678",
-              "Nama Siswa": "Ahmad Al-Ghifari",
-              Kelas: "XII PPLG 1",
-              Status: "Aktif",
-            },
-            {
-              id: 2,
-              NISN: "0087654321",
-              "Nama Siswa": "Bella Safira",
-              Kelas: "XI PPLG 2",
-              Status: "Aktif",
-            },
-            {
-              id: 3,
-              NISN: "0054321678",
-              "Nama Siswa": "Citra Putri",
-              Kelas: "X PPLG 1",
-              Status: "Aktif",
-            },
-          ]}
-        />
-      )}
-
-      {tab === "kelas" && (
-        <DataManager
-          title="Daftar Kelas"
-          subtitle="Kelola informasi kelas dan wali kelas."
-          addLabel="Tambah Kelas"
-          search={search}
-          columns={["Nama Kelas", "Tingkat", "Wali Kelas", "Jumlah Siswa"]}
-          initialData={[
-            {
-              id: 1,
-              "Nama Kelas": "X PPLG 1",
-              Tingkat: "X",
-              "Wali Kelas": "Suci Indah Sari",
-              "Jumlah Siswa": "32",
-            },
-            {
-              id: 2,
-              "Nama Kelas": "XI PPLG 1",
-              Tingkat: "XI",
-              "Wali Kelas": "Budi Pratama",
-              "Jumlah Siswa": "30",
-            },
-            {
-              id: 3,
-              "Nama Kelas": "XII PPLG 1",
-              Tingkat: "XII",
-              "Wali Kelas": "Ahmad Hidayat",
-              "Jumlah Siswa": "34",
-            },
-          ]}
-        />
-      )}
-
-    </section>
-  );
-}
-
-/* =====================================================
-   MANAJEMEN PENGGUNA
-===================================================== */
-
-function ManajemenPengguna({ search }: { search: string }) {
-  return (
-    <section className="content">
-
-      <PageTitle
-        title="Manajemen Pengguna"
-        subtitle="Kelola akun dan hak akses pengguna E-Learning."
-      />
-
-      <div className="stats-grid">
-        <StatCard icon="♙" title="Guru" value="124" />
-        <StatCard icon="♧" title="Siswa" value="1,482" />
-        <StatCard icon="▣" title="Administrator" value="5" />
-        <StatCard icon="♧" title="Kepsek & Waka" value="8" />
-      </div>
-
-      <DataManager
-        title="Daftar Pengguna"
-        subtitle="Tambah, edit, dan hapus akun pengguna."
-        addLabel="Tambah Pengguna"
-        search={search}
-        columns={["Nama Lengkap", "Email", "Role", "Status"]}
-        initialData={[
-          {
-            id: 1,
-            "Nama Lengkap": "Suci Indah Sari",
-            Email: "suci@citraneagara.sch.id",
-            Role: "GURU",
-            Status: "Aktif",
-          },
-          {
-            id: 2,
-            "Nama Lengkap": "Alvairani Jasmine",
-            Email: "alvairani@citraneagara.sch.id",
-            Role: "MURID",
-            Status: "Aktif",
-          },
-          {
-            id: 3,
-            "Nama Lengkap": "Chantique Putri",
-            Email: "chantique@citraneagara.sch.id",
-            Role: "KEPSEK",
-            Status: "Aktif",
-          },
-          {
-            id: 4,
-            "Nama Lengkap": "Axel",
-            Email: "admin@citraneagara.sch.id",
-            Role: "ADMIN",
-            Status: "Aktif",
-          },
-          {
-            id: 5,
-            "Nama Lengkap": "Budi Pratama",
-            Email: "budi@citraneagara.sch.id",
-            Role: "WAKAKURI",
-            Status: "Aktif",
-          },
-        ]}
-      />
-
-    </section>
-  );
-}
-
-/* =====================================================
-   AKTIVITAS GURU
-===================================================== */
-
-function AktivitasGuru() {
-  const activities = [
-    ["Bambang Haryadi", "Upload Materi", "Matematika", "10 Menit Lalu"],
-    ["Siti Dahlia", "Membuat Quiz", "Bahasa Inggris", "30 Menit Lalu"],
-    ["Rudi Khoirudin", "Menilai Tugas", "Pemrograman Web", "1 Jam Lalu"],
-    ["Yudi Haryono", "Membuat Ujian", "Basis Data", "2 Jam Lalu"],
-    ["Sarah Wijaya", "Upload Materi", "Fisika", "3 Jam Lalu"],
-  ];
-
-  return (
-    <section className="content">
-
-      <PageTitle
-        title="Aktivitas Guru"
-        subtitle="Pantau aktivitas guru dalam menggunakan E-Learning."
-      />
-
-      <div className="stats-grid">
-        <StatCard icon="▤" title="Materi Diunggah" value="1,284" />
-        <StatCard icon="✎" title="Quiz Dibuat" value="456" />
-        <StatCard icon="▣" title="Ujian Dibuat" value="82" />
-        <StatCard icon="◷" title="Belum Dinilai" value="12" />
-      </div>
-
-      <div className="table-card">
-
-        <div className="section-title">
-          <h3>Log Aktivitas Guru</h3>
-          <span className="live">● Terbaru</span>
-        </div>
-
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>NAMA GURU</th>
-                <th>AKTIVITAS</th>
-                <th>MATA PELAJARAN</th>
-                <th>WAKTU</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {activities.map((item, index) => (
-                <tr key={index}>
-                  <td><strong>{item[0]}</strong></td>
-                  <td>{item[1]}</td>
-                  <td>{item[2]}</td>
-                  <td>{item[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-    </section>
-  );
-}
-
-/* =====================================================
-   REKAP AKTIVITAS
-===================================================== */
-
-function RekapAktivitas() {
-  const data = [
-    { name: "Senin", value: 90 },
-    { name: "Selasa", value: 130 },
-    { name: "Rabu", value: 170 },
-    { name: "Kamis", value: 115 },
-    { name: "Jumat", value: 150 },
-    { name: "Sabtu", value: 185 },
-    { name: "Minggu", value: 140 },
-  ];
-
-  return (
-    <section className="content">
-
-      <PageTitle
-        title="Rekap Aktivitas"
-        subtitle="Lihat ringkasan aktivitas pengguna E-Learning."
-      />
-
-      <div className="stats-grid">
-        <StatCard icon="▤" title="Total Materi" value="1,284" />
-        <StatCard icon="✎" title="Total Quiz" value="456" />
-        <StatCard icon="▣" title="Total Ujian" value="82" />
-        <StatCard icon="♙" title="Guru Aktif" value="124" />
-      </div>
-
-      <div className="panel">
-
-        <div className="panel-header">
-          <div>
-            <h3>Tren Aktivitas Mingguan</h3>
-            <p>Jumlah aktivitas selama satu minggu.</p>
-          </div>
-        </div>
-
-        <div className="weekly-chart">
-          {data.map((item) => (
-            <div
-              key={item.name}
-              title={`${item.name}: ${item.value} aktivitas`}
-              style={{ height: `${item.value}px` }}
-            />
-          ))}
-        </div>
-
-        <div className="week-labels">
-          {data.map((item) => (
-            <span key={item.name}>{item.name.slice(0, 3)}</span>
-          ))}
-        </div>
-
-      </div>
-
-      <div className="panel report-panel">
-        <h3>Ringkasan Aktivitas</h3>
-
-        <div className="report-row">
-          <span>Materi diunggah</span>
-          <strong>1.284</strong>
-        </div>
-
-        <div className="report-row">
-          <span>Quiz dibuat</span>
-          <strong>456</strong>
-        </div>
-
-        <div className="report-row">
-          <span>Ujian dibuat</span>
-          <strong>82</strong>
-        </div>
-
-        <div className="report-row">
-          <span>Penilaian belum selesai</span>
-          <strong>12</strong>
-        </div>
-      </div>
-
-    </section>
-  );
-}
-
-/* =====================================================
-   KOMPONEN DATA MANAGER
-   CRUD LOKAL
+   KOMPONEN CRUD DATA
 ===================================================== */
 
 function DataManager({
@@ -668,18 +549,19 @@ function DataManager({
   subtitle,
   addLabel,
   columns,
-  initialData,
+  data,
+  setData,
   search,
 }: {
   title: string;
   subtitle: string;
   addLabel: string;
   columns: string[];
-  initialData: RowData[];
+  data: RowData[];
+  setData: Dispatch<SetStateAction<RowData[]>>;
   search: string;
 }) {
-  const [data, setData] = useState<RowData[]>(initialData);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState<"tambah" | "edit">("tambah");
   const [form, setForm] = useState<Record<string, string>>({});
@@ -692,6 +574,10 @@ function DataManager({
     )
   );
 
+  const selectedExists = filteredData.some(
+    (item) => item.id === selectedId
+  );
+
   const openTambah = () => {
     setForm(Object.fromEntries(columns.map((col) => [col, ""])));
     setModalType("tambah");
@@ -699,9 +585,9 @@ function DataManager({
   };
 
   const openEdit = () => {
-    const selected = data.find((item) => item.id === selectedId);
+    const selected = data.find((row) => row.id === selectedId);
 
-    if (!selected) {
+    if (!selected || !selectedExists) {
       alert("Pilih data yang ingin diedit terlebih dahulu.");
       return;
     }
@@ -717,14 +603,20 @@ function DataManager({
   };
 
   const handleDelete = () => {
-    const selected = data.find((item) => item.id === selectedId);
-
-    if (!selected) {
+    if (!selectedId || !selectedExists) {
       alert("Pilih data yang ingin dihapus terlebih dahulu.");
       return;
     }
 
-    if (!window.confirm("Yakin ingin menghapus data ini?")) return;
+    const selected = data.find((item) => item.id === selectedId);
+
+    if (!selected) return;
+
+    const confirmDelete = window.confirm(
+      `Yakin ingin menghapus data "${selected[columns[0]]}"? Data yang dihapus tidak dapat dikembalikan.`
+    );
+
+    if (!confirmDelete) return;
 
     setData((prev) => prev.filter((item) => item.id !== selectedId));
     setSelectedId(null);
@@ -737,31 +629,32 @@ function DataManager({
     }
 
     if (modalType === "tambah") {
-      setData((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          ...form,
-        },
-      ]);
+      const newData: RowData = {
+        id: `${Date.now()}-${Math.random()}`,
+        ...form,
+      };
+
+      setData((prev) => [...prev, newData]);
     } else {
+      if (!selectedId) return;
+
       setData((prev) =>
         prev.map((item) =>
-          item.id === selectedId
-            ? { ...item, ...form }
-            : item
+          item.id === selectedId ? { ...item, ...form } : item
         )
       );
     }
 
     setShowModal(false);
     setSelectedId(null);
+    setForm({});
   };
 
   return (
-    <>
-      <div className="table-card">
+    <section className="content">
+      <PageTitle title={title} subtitle={subtitle} />
 
+      <div className="table-card">
         <div className="manager-header">
           <div>
             <h3>{title}</h3>
@@ -776,11 +669,19 @@ function DataManager({
             ＋ {addLabel}
           </button>
 
-          <button className="edit-button" onClick={openEdit}>
+          <button
+            className="edit-button"
+            onClick={openEdit}
+            disabled={!selectedExists}
+          >
             ✎ Edit
           </button>
 
-          <button className="delete-button" onClick={handleDelete}>
+          <button
+            className="delete-button"
+            onClick={handleDelete}
+            disabled={!selectedExists}
+          >
             × Hapus
           </button>
         </div>
@@ -792,14 +693,13 @@ function DataManager({
                 {columns.map((col) => (
                   <th key={col}>{col.toUpperCase()}</th>
                 ))}
-                <th>AKSI</th>
               </tr>
             </thead>
 
             <tbody>
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 1}>
+                  <td colSpan={columns.length}>
                     Tidak ada data ditemukan.
                   </td>
                 </tr>
@@ -807,7 +707,9 @@ function DataManager({
                 filteredData.map((item) => (
                   <tr
                     key={item.id}
-                    className={selectedId === item.id ? "row-selected" : ""}
+                    className={
+                      selectedId === item.id ? "row-selected" : ""
+                    }
                     onClick={() => setSelectedId(item.id)}
                   >
                     {columns.map((col) => (
@@ -815,30 +717,16 @@ function DataManager({
                         {col === "Status" ? (
                           <span
                             className={`status ${
-                              item[col] === "Aktif"
-                                ? "active"
-                                : "leave"
+                              item[col] === "Aktif" ? "active" : "leave"
                             }`}
                           >
-                            {String(item[col])}
+                            {item[col]}
                           </span>
                         ) : (
                           item[col]
                         )}
                       </td>
                     ))}
-
-                    <td>
-                      <button
-                        className="select-row-button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedId(item.id);
-                        }}
-                      >
-                        {selectedId === item.id ? "Dipilih" : "Pilih"}
-                      </button>
-                    </td>
                   </tr>
                 ))
               )}
@@ -847,9 +735,10 @@ function DataManager({
         </div>
 
         <div className="manager-footer">
-          Klik salah satu baris untuk memilih data.
+          {selectedExists
+            ? "Data berhasil dipilih. Gunakan tombol Edit atau Hapus di atas."
+            : "Klik salah satu baris untuk memilih data."}
         </div>
-
       </div>
 
       {showModal && (
@@ -912,8 +801,512 @@ function DataManager({
           </div>
         </div>
       )}
-    </>
+    </section>
   );
+}
+
+/* =====================================================
+   MONITORING AKTIVITAS - GURU DAN MURID
+   MONITORING TANPA CRUD
+===================================================== */
+
+function RiwayatAktivitas({
+  data,
+  setData,
+  search,
+}: {
+  data: RowData[];
+  setData: Dispatch<SetStateAction<RowData[]>>;
+  search: string;
+}) {
+  const [filterUser, setFilterUser] = useState("Semua Pengguna");
+  const [filterAktivitas, setFilterAktivitas] = useState("Semua Aktivitas");
+  const [selectedActivity, setSelectedActivity] = useState<RowData | null>(null);
+
+  const normalizedData = normalizeAktivitas(data);
+
+  const daftarAktivitas = Array.from(
+    new Set(normalizedData.map((item) => item.Aktivitas).filter(Boolean))
+  );
+
+  const filteredData = normalizedData.filter((item) => {
+    const cocokSearch = [
+      item["Nama Pengguna"],
+      item.Role,
+      item.Aktivitas,
+      item["Mata Pelajaran"],
+      item.Waktu,
+    ].some((value) =>
+      String(value ?? "").toLowerCase().includes(search.toLowerCase())
+    );
+
+    const cocokUser =
+      filterUser === "Semua Pengguna" ||
+      item.Role === filterUser;
+
+    const cocokAktivitas =
+      filterAktivitas === "Semua Aktivitas" ||
+      item.Aktivitas === filterAktivitas;
+
+    return cocokSearch && cocokUser && cocokAktivitas;
+  });
+
+  const handleRefresh = () => {
+    try {
+      const savedData = localStorage.getItem("lms_admin_aktivitas");
+
+      if (savedData !== null) {
+        const parsedData = JSON.parse(savedData);
+
+        if (Array.isArray(parsedData)) {
+          const normalized = normalizeAktivitas(parsedData);
+
+          setData(normalized);
+
+          localStorage.setItem(
+            "lms_admin_aktivitas",
+            JSON.stringify(normalized)
+          );
+        }
+      }
+
+      setFilterUser("Semua Pengguna");
+      setFilterAktivitas("Semua Aktivitas");
+      setSelectedActivity(null);
+
+      alert("Data aktivitas berhasil diperbarui.");
+    } catch (error) {
+      console.error("Gagal memperbarui aktivitas:", error);
+      alert("Gagal memperbarui data aktivitas.");
+    }
+  };
+
+  const handleDownload = () => {
+    if (filteredData.length === 0) {
+      alert("Tidak ada aktivitas untuk diunduh.");
+      return;
+    }
+
+    const columns = [
+      "Nama Pengguna",
+      "Role",
+      "Aktivitas",
+      "Mata Pelajaran",
+      "Waktu",
+    ];
+
+    const escapeCSV = (value: string) =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+    const header = columns.map(escapeCSV).join(",");
+
+    const rows = filteredData.map((item) =>
+      columns.map((col) => escapeCSV(item[col])).join(",")
+    );
+
+    const csvContent = [header, ...rows].join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "riwayat-aktivitas-lms-citra-negara.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <section className="content">
+      <PageTitle
+        title="Monitoring Aktivitas"
+        subtitle="Pantau riwayat aktivitas Guru dan Murid E-Learning."
+      />
+
+      <div className="table-card">
+        <div className="manager-header">
+          <div>
+            <h3>Riwayat Aktivitas</h3>
+            <p>Daftar aktivitas Guru dan Murid yang tercatat di dalam sistem.</p>
+          </div>
+
+          <span className="data-count">
+            {filteredData.length} Aktivitas
+          </span>
+        </div>
+
+        <div className="manager-actions activity-actions">
+          <select
+            className="activity-filter-select"
+            value={filterUser}
+            onChange={(e) => setFilterUser(e.target.value)}
+          >
+            <option value="Semua Pengguna">Semua Pengguna</option>
+            <option value="Guru">Guru</option>
+            <option value="Murid">Murid</option>
+          </select>
+
+          <select
+            className="activity-filter-select"
+            value={filterAktivitas}
+            onChange={(e) => setFilterAktivitas(e.target.value)}
+          >
+            <option value="Semua Aktivitas">Semua Aktivitas</option>
+
+            {daftarAktivitas.map((aktivitas) => (
+              <option key={aktivitas} value={aktivitas}>
+                {aktivitas}
+              </option>
+            ))}
+          </select>
+
+          <button className="edit-button" onClick={handleRefresh}>
+            ↻ Refresh
+          </button>
+
+          <button className="primary-button" onClick={handleDownload}>
+            ↓ Download CSV
+          </button>
+        </div>
+
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>NAMA PENGGUNA</th>
+                <th>ROLE</th>
+                <th>AKTIVITAS</th>
+                <th>MATA PELAJARAN</th>
+                <th>WAKTU</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredData.length === 0 ? (
+                <tr>
+                  <td colSpan={5}>Tidak ada aktivitas ditemukan.</td>
+                </tr>
+              ) : (
+                filteredData.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelectedActivity(item)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <td>{item["Nama Pengguna"]}</td>
+                    <td>{item.Role}</td>
+                    <td>{item.Aktivitas}</td>
+                    <td>{item["Mata Pelajaran"]}</td>
+                    <td>{item.Waktu}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="manager-footer">
+          Klik salah satu baris untuk melihat detail aktivitas.
+        </div>
+      </div>
+
+      {selectedActivity && (
+        <div
+          className="admin-modal-overlay"
+          onClick={() => setSelectedActivity(null)}
+        >
+          <div
+            className="admin-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-modal-header">
+              <div>
+                <h2>Detail Aktivitas</h2>
+                <p>Informasi riwayat aktivitas pengguna.</p>
+              </div>
+
+              <button
+                className="modal-close"
+                onClick={() => setSelectedActivity(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="admin-modal-body">
+              <div className="form-group">
+                <label>Nama Pengguna</label>
+                <input
+                  value={selectedActivity["Nama Pengguna"] ?? ""}
+                  readOnly
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Role Pengguna</label>
+                <input
+                  value={selectedActivity.Role ?? ""}
+                  readOnly
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Jenis Aktivitas</label>
+                <input
+                  value={selectedActivity.Aktivitas ?? ""}
+                  readOnly
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Mata Pelajaran</label>
+                <input
+                  value={selectedActivity["Mata Pelajaran"] ?? ""}
+                  readOnly
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Waktu Aktivitas</label>
+                <input
+                  value={selectedActivity.Waktu ?? ""}
+                  readOnly
+                />
+              </div>
+            </div>
+
+            <div className="admin-modal-footer">
+              <button
+                className="modal-cancel"
+                onClick={() => setSelectedActivity(null)}
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* =====================================================
+   GENERATE LAPORAN
+===================================================== */
+
+function GenerateLaporan({
+  kelas,
+  siswa,
+  guru,
+  mapel,
+  aktivitas,
+}: DataState) {
+  const [reportType, setReportType] = useState("siswa");
+
+  const reportOptions: Record<string, { title: string; data: RowData[] }> = {
+    kelas: {
+      title: "Laporan Data Kelas",
+      data: kelas,
+    },
+    siswa: {
+      title: "Laporan Data Siswa",
+      data: siswa,
+    },
+    guru: {
+      title: "Laporan Data Guru",
+      data: guru,
+    },
+    mapel: {
+      title: "Laporan Mata Pelajaran",
+      data: mapel,
+    },
+    aktivitas: {
+      title: "Laporan Aktivitas",
+      data: aktivitas,
+    },
+  };
+
+  const selectedReport = reportOptions[reportType];
+
+  const reportData =
+    reportType === "aktivitas"
+      ? normalizeAktivitas(selectedReport.data)
+      : reportType === "guru"
+        ? normalizeGuru(selectedReport.data)
+        : selectedReport.data;
+
+  const columns = reportData[0]
+    ? Object.keys(reportData[0]).filter(
+        (key) =>
+          key !== "id" &&
+          !(reportType === "siswa" && key === "Status") &&
+          !(reportType === "kelas" && key === "Tingkat") &&
+          !(reportType === "guru" && key === "Status")
+      )
+    : getReportColumns(reportType);
+
+  const downloadCSV = () => {
+    if (reportData.length === 0) {
+      alert("Tidak ada data untuk diunduh.");
+      return;
+    }
+
+    const escapeCSV = (value: string) =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+    const header = columns.map(escapeCSV).join(",");
+
+    const rows = reportData.map((item) =>
+      columns.map((col) => escapeCSV(item[col] ?? "")).join(",")
+    );
+
+    const csvContent = [header, ...rows].join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `${reportType}-lms-citra-negara.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  };
+
+  const printReport = () => {
+    if (reportData.length === 0) {
+      alert("Tidak ada data untuk dicetak.");
+      return;
+    }
+
+    window.print();
+  };
+
+  return (
+    <section className="content">
+      <PageTitle
+        title="Generate Laporan"
+        subtitle="Buat, unduh, dan cetak laporan data E-Learning sekolah."
+      />
+
+      <div className="panel report-panel">
+        <h3>Pilih Jenis Laporan</h3>
+
+        <div className="form-group report-select-group">
+          <label>Jenis Laporan</label>
+
+          <select
+            value={reportType}
+            onChange={(e) => setReportType(e.target.value)}
+          >
+            <option value="kelas">Laporan Data Kelas</option>
+            <option value="siswa">Laporan Data Siswa</option>
+            <option value="guru">Laporan Data Guru</option>
+            <option value="mapel">Laporan Mata Pelajaran</option>
+            <option value="aktivitas">Laporan Aktivitas</option>
+          </select>
+        </div>
+
+        <div className="report-row">
+          <span>Jenis laporan</span>
+          <strong>{selectedReport.title}</strong>
+        </div>
+
+        <div className="report-row">
+          <span>Total data</span>
+          <strong>{reportData.length} Data</strong>
+        </div>
+
+        <div className="manager-actions report-actions">
+          <button className="primary-button" onClick={downloadCSV}>
+            ↓ Download CSV
+          </button>
+
+          <button className="edit-button" onClick={printReport}>
+            Cetak Laporan
+          </button>
+        </div>
+      </div>
+
+      <div className="table-card report-table">
+        <div className="manager-header">
+          <div>
+            <h3>{selectedReport.title}</h3>
+            <p>Pratinjau data laporan.</p>
+          </div>
+
+          <span className="data-count">
+            {reportData.length} Data
+          </span>
+        </div>
+
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {columns.map((col) => (
+                  <th key={col}>{col.toUpperCase()}</th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {reportData.length === 0 ? (
+                <tr>
+                  <td colSpan={Math.max(columns.length, 1)}>
+                    Belum ada data laporan.
+                  </td>
+                </tr>
+              ) : (
+                reportData.map((item) => (
+                  <tr key={item.id}>
+                    {columns.map((col) => (
+                      <td key={col}>{item[col] ?? ""}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =====================================================
+   REPORT COLUMNS
+===================================================== */
+
+function getReportColumns(type: string): string[] {
+  const columns: Record<string, string[]> = {
+    kelas: ["Nama Kelas", "Wali Kelas", "Jumlah Siswa"],
+    siswa: ["NISN", "Nama Siswa", "Kelas"],
+    guru: ["Nama Guru", "Email", "Mata Pelajaran"],
+    mapel: ["Nama Mata Pelajaran", "Kode Mapel", "Guru Pengampu"],
+    aktivitas: [
+      "Nama Pengguna",
+      "Role",
+      "Aktivitas",
+      "Mata Pelajaran",
+      "Waktu",
+    ],
+  };
+
+  return columns[type] ?? [];
 }
 
 /* =====================================================

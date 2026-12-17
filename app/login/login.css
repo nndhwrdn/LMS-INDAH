@@ -1,7 +1,9 @@
-/* =========================================================
-   LOGIN PAGE
-   LMS CITRA NEGARA
-========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+/* =====================================
+   GLOBAL
+===================================== */
 
 * {
   box-sizing: border-box;
@@ -9,918 +11,658 @@
 
 html,
 body {
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  background: #06141B;
+  color: #CCD0CF;
+  font-family: 'DM Sans', sans-serif;
 }
 
+button,
+input {
+  font: inherit;
+}
 
-/* =========================================================
-   MAIN PAGE
-========================================================= */
+/* =====================================
+   MAIN LOGIN LAYOUT
+===================================== */
 
 .login-page {
   width: 100%;
-  min-height: 100vh;
-
-  background: #000000;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 30px 35px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-
-  padding: 50px 70px;
 
   overflow: hidden;
 
-  position: relative;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(74, 90, 106, 0.22),
+      transparent 65%
+    ),
+    #06141B;
 }
 
-
-/* =========================================================
-   LEFT SIDE
-========================================================= */
+/* =====================================
+   LEFT PANEL
+===================================== */
 
 .login-left {
-  width: 53%;
-
-  min-height: 650px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* =========================================================
-   BRAND AREA
-========================================================= */
-
-.brand-area {
-  display: flex;
-  align-items: center;
-
-  width: 700px;
-  max-width: 100%;
-}
-
-
-/* =========================================================
-   LOGO
-========================================================= */
-
-.logo-wrapper {
-  width: 310px;
-  height: 310px;
-
   position: relative;
 
+  width: 50%;
+  max-width: 540px;
+  height: min(620px, calc(100dvh - 60px));
+
   display: flex;
   align-items: center;
   justify-content: center;
 
-  flex-shrink: 0;
+  padding: 45px 48px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(155, 171, 171, 0.12),
+      transparent 40%
+    ),
+    linear-gradient(
+      145deg,
+      #263745,
+      #11212D
+    );
+
+  border: 1px solid rgba(204, 208, 207, 0.16);
+  border-right: none;
+  border-radius: 22px 0 0 22px;
+
+  box-shadow: -15px 20px 60px rgba(0, 0, 0, 0.25);
 }
 
+.brand-area {
+  width: 100%;
+  max-width: 450px;
+  position: relative;
+  z-index: 2;
+}
 
-/* =========================================================
-   LOGO GLOW
-   GLOW TIPIS
-========================================================= */
+.brand-top {
+  min-height: 20px;
+}
 
-.logo-glow {
+.brand-name small {
+  color: #9BABAB;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.welcome-divider {
+  width: 65px;
+  height: 3px;
+  margin: 38px 0 30px;
+
+  background: #9BABAB;
+  border-radius: 10px;
+}
+
+.welcome-label {
+  display: inline-block;
+  color: #9BABAB;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.welcome-content h1 {
+  margin: 22px 0;
+
+  color: #CCD0CF;
+
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 4vw, 53px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.welcome-content p {
+  max-width: 390px;
+  margin: 0;
+
+  color: #9BABAB;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.welcome-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-top: 45px;
+}
+
+.footer-line {
+  width: 35px;
+  height: 1px;
+  background: #4A5A6A;
+}
+
+.welcome-footer span:last-child {
+  color: #9BABAB;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* DECORATION */
+
+.coffee-decoration {
   position: absolute;
-
-  width: 210px;
-  height: 210px;
-
+  border: 1px solid rgba(204, 208, 207, 0.08);
   border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.13);
-
-  filter: blur(45px);
-
-  z-index: 0;
-
   pointer-events: none;
 }
 
-
-/* =========================================================
-   LOGO IMAGE
-========================================================= */
-
-.school-logo {
-  position: relative;
-
-  z-index: 2;
-
-  width: 250px;
-  height: 250px;
-
-  object-fit: contain;
-
-  filter:
-    drop-shadow(0 0 5px rgba(255, 255, 255, 0.12));
+.coffee-decoration-one {
+  width: 380px;
+  height: 380px;
+  top: -120px;
+  right: -170px;
 }
 
-
-/* =========================================================
-   VERTICAL DIVIDER
-========================================================= */
-
-.welcome-divider {
-  width: 2px;
-  height: 255px;
-
-  background: rgba(210, 225, 245, 0.55);
-
-  margin: 0 35px;
-
-  flex-shrink: 0;
+.coffee-decoration-two {
+  width: 260px;
+  height: 260px;
+  top: -60px;
+  right: -110px;
 }
 
-
-/* =========================================================
-   WELCOME CONTENT
-========================================================= */
-
-.welcome-content {
-  color: white;
-
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-}
-
-
-/* =========================================================
-   WELCOME TITLE
-========================================================= */
-
-.welcome-content h1 {
-  margin: 0 0 25px;
-
-  color: #ffffff;
-
-  font-size: 45px;
-
-  line-height: 1.15;
-
-  font-weight: 700;
-
-  letter-spacing: -1px;
-
-  text-shadow:
-    0 0 5px rgba(255, 255, 255, 0.5),
-    0 0 14px rgba(170, 205, 245, 0.22);
-}
-
-
-/* =========================================================
-   WELCOME TEXT
-========================================================= */
-
-.welcome-content p {
-  margin: 0;
-
-  color: #9fb8d8;
-
-  font-size: 16px;
-
-  line-height: 1.55;
-
-  font-weight: 400;
-}
-
-
-/* =========================================================
-   RIGHT SIDE
-========================================================= */
+/* =====================================
+   RIGHT PANEL
+===================================== */
 
 .login-right {
-  width: 47%;
-
-  min-height: 650px;
+  width: 50%;
+  max-width: 540px;
+  height: min(620px, calc(100dvh - 60px));
 
   display: flex;
-
   align-items: center;
-
   justify-content: center;
+
+  padding: 35px 48px;
+
+  background: linear-gradient(
+    145deg,
+    #11212D,
+    #06141B
+  );
+
+  border: 1px solid rgba(204, 208, 207, 0.16);
+  border-left: 1px solid rgba(204, 208, 207, 0.12);
+  border-radius: 0 22px 22px 0;
+
+  box-shadow: 15px 20px 60px rgba(0, 0, 0, 0.25);
 }
-
-
-/* =========================================================
-   LOGIN BOX
-========================================================= */
 
 .login-box {
   width: 100%;
+  max-width: 430px;
+  padding: 0;
 
-  max-width: 540px;
-
-  padding: 42px 38px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #07182c,
-      #031224
-    );
-
-  border: 1px solid #17395f;
-
-  border-radius: 18px;
-
-  box-shadow:
-    0 0 30px rgba(0, 35, 75, 0.18);
-
-  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
+/* =====================================
+   LOGIN HEADING
+===================================== */
 
-/* =========================================================
-   FORM
-========================================================= */
-
-.login-box form {
-  width: 100%;
+.login-heading {
+  margin-bottom: 32px;
 }
 
-
-/* =========================================================
-   FORM GROUP
-========================================================= */
-
-.form-group {
-  width: 100%;
-
-  margin-bottom: 27px;
+.login-eyebrow {
+  color: #9BABAB;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
 }
 
+.login-heading h2 {
+  margin: 13px 0 10px;
 
-.form-group label {
-  display: block;
+  color: #CCD0CF;
 
-  margin-bottom: 11px;
-
-  color: #ffffff;
-
-  font-size: 14px;
-
+  font-family: 'Playfair Display', serif;
+  font-size: 37px;
   font-weight: 600;
 }
 
+.login-heading p {
+  margin: 0;
 
-/* =========================================================
-   INPUT CONTAINER
-========================================================= */
+  color: #9BABAB;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* =====================================
+   FORM
+===================================== */
+
+.form-group {
+  margin-bottom: 21px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+
+  color: #CCD0CF;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* INPUT CONTAINER */
 
 .input-container {
   width: 100%;
-
-  height: 58px;
-
-  position: relative;
+  height: 54px;
 
   display: flex;
-
   align-items: center;
+  gap: 13px;
+
+  padding: 0 15px;
+
+  background: #11212D;
+  border: 1px solid #4A5A6A;
+  border-radius: 11px;
+
+  transition: 0.25s ease;
 }
 
+.input-container:focus-within {
+  background: #11212D;
+  border-color: #9BABAB;
 
-/* =========================================================
-   INPUT
-========================================================= */
+  box-shadow: 0 0 0 3px rgba(155, 171, 171, 0.1);
+}
+
+/* INPUT ICON */
+
+.input-icon {
+  flex-shrink: 0;
+  color: #9BABAB;
+  font-size: 17px;
+}
+
+/* EMAIL & PASSWORD */
 
 .input-container input {
   width: 100%;
-
+  min-width: 0;
   height: 100%;
 
-  padding: 0 50px 0 62px;
+  padding: 0;
 
-  background: #031427;
+  border: none !important;
+  outline: none !important;
 
-  border: 1px solid #174064;
+  background: transparent !important;
 
-  border-radius: 10px;
+  color: #CCD0CF !important;
+  -webkit-text-fill-color: #CCD0CF !important;
 
-  outline: none;
+  font-size: 12px;
+  caret-color: #CCD0CF;
 
-  color: white;
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 14px;
-
-  transition: 0.2s ease;
+  box-shadow: none !important;
 }
-
 
 .input-container input::placeholder {
-  color: #7895b8;
+  color: #9BABAB;
+  opacity: 1;
 }
 
+/* BROWSER AUTOFILL */
 
-.input-container input:focus {
-  border-color: #619be1;
+.input-container input:-webkit-autofill,
+.input-container input:-webkit-autofill:hover,
+.input-container input:-webkit-autofill:focus,
+.input-container input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #11212D inset !important;
+  box-shadow: 0 0 0 1000px #11212D inset !important;
 
-  box-shadow:
-    0 0 0 3px rgba(70, 135, 210, 0.08);
+  -webkit-text-fill-color: #CCD0CF !important;
+
+  caret-color: #CCD0CF;
+
+  transition: background-color 99999s ease-in-out 0s;
 }
 
-
-/* =========================================================
-   INPUT ICON
-========================================================= */
-
-.input-icon {
-  position: absolute;
-
-  left: 20px;
-
-  z-index: 2;
-
-  color: #82b2eb;
-
-  font-size: 19px;
-
-  pointer-events: none;
-}
-
-
-/* =========================================================
-   PASSWORD EYE
-========================================================= */
+/* PASSWORD EYE */
 
 .password-eye {
-  position: absolute;
-
-  right: 16px;
-
-  top: 50%;
-
-  transform: translateY(-50%);
-
-  border: none;
-
-  background: transparent;
-
-  color: #7895b8;
-
-  font-size: 18px;
-
-  cursor: pointer;
+  flex-shrink: 0;
 
   padding: 5px;
-}
 
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: #9BABAB;
+
+  font-size: 18px;
+  cursor: pointer;
+}
 
 .password-eye:hover {
-  color: white;
+  color: #CCD0CF;
 }
 
-
-/* =========================================================
+/* =====================================
    LOGIN OPTIONS
-========================================================= */
+===================================== */
 
 .login-options {
-  width: 100%;
-
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
+  gap: 10px;
 
-  margin-top: -3px;
-
-  margin-bottom: 27px;
+  margin: 7px 0 27px;
 }
-
-
-/* =========================================================
-   REMEMBER
-========================================================= */
 
 .remember-me {
   display: flex;
-
   align-items: center;
+  gap: 8px;
 
-  gap: 9px;
-
-  color: #ffffff;
-
-  font-size: 13px;
-
+  color: #9BABAB;
+  font-size: 11px;
   cursor: pointer;
 }
-
 
 .remember-me input {
-  width: 21px;
-  height: 21px;
+  width: 14px;
+  height: 14px;
 
-  appearance: none;
-
-  background: #ffffff;
-
-  border: 1px solid #cbd8e8;
-
-  border-radius: 4px;
-
+  accent-color: #9BABAB;
   cursor: pointer;
-
-  position: relative;
 }
-
-
-.remember-me input:checked {
-  background: #9fc5f4;
-
-  border-color: #9fc5f4;
-}
-
-
-.remember-me input:checked::after {
-  content: "✓";
-
-  position: absolute;
-
-  left: 4px;
-  top: 0px;
-
-  color: #06172c;
-
-  font-size: 14px;
-
-  font-weight: bold;
-}
-
-
-/* =========================================================
-   FORGOT PASSWORD
-========================================================= */
 
 .forgot-button {
-  border: none;
+  padding: 0;
 
+  border: none;
   background: transparent;
 
-  color: #1590ff;
-
-  font-size: 13px;
+  color: #9BABAB;
+  font-size: 11px;
 
   cursor: pointer;
-
-  padding: 0;
 }
-
 
 .forgot-button:hover {
-  color: #65b8ff;
-
-  text-decoration: underline;
+  color: #CCD0CF;
 }
 
-
-/* =========================================================
-   ROLE
-========================================================= */
-
-.role-container {
-  width: 100%;
-
-  height: 58px;
-
-  position: relative;
-
-  display: flex;
-
-  align-items: center;
-}
-
-
-/* =========================================================
-   ROLE ICON
-========================================================= */
-
-.role-icon {
-  position: absolute;
-
-  left: 19px;
-
-  color: #82b2eb;
-
-  font-size: 20px;
-
-  z-index: 2;
-
-  pointer-events: none;
-}
-
-
-/* =========================================================
-   SELECT
-========================================================= */
-
-.role-container select {
-  width: 100%;
-
-  height: 100%;
-
-  padding: 0 50px 0 62px;
-
-  background: #031427;
-
-  border: 1px solid #174064;
-
-  border-radius: 10px;
-
-  outline: none;
-
-  color: #ffffff;
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 14px;
-
-  cursor: pointer;
-
-  appearance: auto;
-}
-
-
-.role-container select:focus {
-  border-color: #619be1;
-
-  box-shadow:
-    0 0 0 3px rgba(70, 135, 210, 0.08);
-}
-
-
-.role-container select option {
-  background: #07182c;
-
-  color: white;
-}
-
-
-/* =========================================================
+/* =====================================
    LOGIN BUTTON
-========================================================= */
+===================================== */
 
 .login-button {
   width: 100%;
+  height: 53px;
 
-  height: 60px;
-
-  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 
   border: none;
+  border-radius: 11px;
 
-  border-radius: 10px;
+  background: linear-gradient(
+    120deg,
+    #9BABAB,
+    #CCD0CF
+  );
 
-  background:
-    linear-gradient(
-      90deg,
-      #a9c9f5,
-      #8db8ee
-    );
+  color: #06141B;
 
-  color: #07182c;
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: 16px;
-
+  font-size: 13px;
   font-weight: 700;
 
   cursor: pointer;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  gap: 13px;
-
-  transition: 0.2s ease;
+  transition: 0.25s ease;
 }
-
 
 .login-button:hover {
-  background:
-    linear-gradient(
-      90deg,
-      #bdd6f7,
-      #9fc5f3
-    );
+  background: #CCD0CF;
+  transform: translateY(-2px);
 
-  transform: translateY(-1px);
-
-  box-shadow:
-    0 8px 20px rgba(105, 160, 225, 0.15);
+  box-shadow: 0 10px 25px rgba(155, 171, 171, 0.15);
 }
-
 
 .login-button:active {
   transform: translateY(0);
 }
 
-
 .login-button:disabled {
   opacity: 0.6;
-
   cursor: not-allowed;
-
   transform: none;
-
-  box-shadow: none;
 }
-
-
-/* =========================================================
-   ARROW
-========================================================= */
 
 .arrow {
-  font-size: 23px;
-
-  line-height: 1;
+  font-size: 19px;
 }
 
-
-/* =========================================================
-   ERROR
-========================================================= */
+/* =====================================
+   ERROR MESSAGE
+===================================== */
 
 .login-error {
-  width: 100%;
-
-  padding: 12px 14px;
-
+  padding: 13px 15px;
   margin-bottom: 20px;
 
-  border-radius: 8px;
+  border: 1px solid rgba(155, 171, 171, 0.3);
+  border-radius: 10px;
 
-  background: rgba(220, 60, 60, 0.12);
-
-  border: 1px solid rgba(255, 100, 100, 0.25);
-
-  color: #ffaaaa;
+  background: rgba(74, 90, 106, 0.2);
+  color: #CCD0CF;
 
   font-size: 12px;
-
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-
-/* =========================================================
+/* =====================================
    RESPONSIVE
-========================================================= */
+===================================== */
 
-@media (max-width: 1200px) {
-
-  .login-page {
-    padding: 40px;
-  }
-
-  .login-left {
-    width: 52%;
-  }
-
+@media (max-width: 1000px) {
+  .login-left,
   .login-right {
-    width: 48%;
-  }
-
-  .logo-wrapper {
-    width: 250px;
-    height: 250px;
-  }
-
-  .school-logo {
-    width: 205px;
-    height: 205px;
-  }
-
-  .welcome-divider {
-    margin: 0 25px;
-
-    height: 220px;
+    padding-left: 30px;
+    padding-right: 30px;
   }
 
   .welcome-content h1 {
-    font-size: 38px;
+    font-size: 42px;
   }
 
-  .welcome-content p {
-    font-size: 14px;
-  }
-
-  .login-box {
-    max-width: 480px;
+  .login-heading h2 {
+    font-size: 32px;
   }
 }
 
+/* LAPTOP DENGAN TINGGI LAYAR PENDEK */
 
-/* =========================================================
-   TABLET
-========================================================= */
-
-@media (max-width: 900px) {
-
-  .login-page {
-    min-height: 100vh;
-
-    flex-direction: column;
-
-    padding: 40px 25px;
-  }
-
-  .login-left {
-    width: 100%;
-
-    min-height: auto;
-
-    margin-bottom: 35px;
-  }
-
+@media (max-height: 700px) and (min-width: 769px) {
+  .login-left,
   .login-right {
-    width: 100%;
-
-    min-height: auto;
-  }
-
-  .brand-area {
-    justify-content: center;
-  }
-
-  .login-box {
-    max-width: 520px;
-  }
-}
-
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 600px) {
-
-  .login-page {
-    padding: 30px 18px;
-  }
-
-  .brand-area {
-    width: 100%;
-  }
-
-  .logo-wrapper {
-    width: 180px;
-    height: 180px;
-  }
-
-  .school-logo {
-    width: 150px;
-    height: 150px;
-  }
-
-  .logo-glow {
-    width: 125px;
-    height: 125px;
-
-    background: rgba(255, 255, 255, 0.09);
-
-    filter: blur(35px);
+    height: calc(100dvh - 40px);
+    padding-top: 25px;
+    padding-bottom: 25px;
   }
 
   .welcome-divider {
-    height: 150px;
-
-    margin: 0 18px;
+    margin: 23px 0;
   }
 
   .welcome-content h1 {
-    font-size: 28px;
-
-    margin-bottom: 15px;
+    font-size: 40px;
+    margin: 13px 0;
   }
 
-  .welcome-content p {
-    font-size: 11px;
+  .welcome-footer {
+    margin-top: 25px;
   }
 
-  .login-box {
-    padding: 30px 23px;
-
-    border-radius: 14px;
+  .login-heading {
+    margin-bottom: 18px;
   }
 
-  .form-group label {
-    font-size: 12px;
+  .login-heading h2 {
+    font-size: 30px;
   }
 
-  .input-container,
-  .role-container {
-    height: 52px;
+  .form-group {
+    margin-bottom: 13px;
   }
 
-  .input-container input,
-  .role-container select {
-    font-size: 12px;
+  .input-container {
+    height: 47px;
+  }
+
+  .login-options {
+    margin-bottom: 18px;
   }
 
   .login-button {
-    height: 54px;
-
-    font-size: 14px;
+    height: 47px;
   }
 }
 
+/* TABLET DAN HP */
 
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
-
-@media (max-width: 450px) {
+@media (max-width: 768px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 
   .login-page {
-    padding: 25px 14px;
-  }
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
 
-  .brand-area {
     flex-direction: column;
 
-    text-align: center;
+    padding: 25px 18px;
+
+    overflow: visible;
   }
 
-  .logo-wrapper {
-    width: 170px;
-    height: 170px;
+  .login-left,
+  .login-right {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    min-height: auto;
+
+    border: 1px solid rgba(204, 208, 207, 0.16);
+    border-radius: 0;
+
+    box-shadow: none;
   }
 
-  .school-logo {
-    width: 140px;
-    height: 140px;
+  .login-left {
+    padding: 35px 28px;
+    border-radius: 20px 20px 0 0;
   }
 
-  .logo-glow {
-    width: 115px;
-    height: 115px;
+  .login-right {
+    padding: 35px 28px;
+    border-top: none;
+    border-radius: 0 0 20px 20px;
   }
 
   .welcome-divider {
-    width: 100px;
-    height: 1px;
-
-    margin: 15px 0;
-  }
-
-  .welcome-content {
-    align-items: center;
+    margin: 25px 0;
   }
 
   .welcome-content h1 {
-    font-size: 27px;
-
-    text-align: center;
+    font-size: 39px;
   }
 
-  .welcome-content p {
-    text-align: center;
+  .welcome-footer {
+    margin-top: 25px;
+  }
+}
+
+/* HP KECIL */
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 18px 12px;
   }
 
-  .login-box {
-    padding: 25px 18px;
+  .login-left {
+    padding: 30px 23px;
+  }
+
+  .welcome-content h1 {
+    font-size: 34px;
+  }
+
+  .login-right {
+    padding: 28px 22px;
+  }
+
+  .login-heading h2 {
+    font-size: 32px;
   }
 
   .login-options {
     flex-wrap: wrap;
+  }
 
-    gap: 10px;
+  .login-box {
+    width: 100%;
   }
 }
 
-
-/* =========================================================
-   REDUCE MOTION
-========================================================= */
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-
-  * {
-    animation: none !important;
-
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

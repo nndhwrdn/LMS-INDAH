@@ -1,5 +1,9 @@
 
-/* TAMBAHAN DESIGN ROLE SISWA */
+/* =========================================
+   DESIGN ROLE SISWA
+   ========================================= */
+
+/* STATUS */
 
 .student-status {
   display: inline-block;
@@ -11,6 +15,8 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* INFO PANEL */
 
 .student-info-panel {
   margin-top: 20px;
@@ -27,6 +33,8 @@
   font-size: 11px;
   line-height: 1.7;
 }
+
+/* EMPTY PANEL */
 
 .student-empty-panel {
   min-height: 300px;
@@ -60,6 +68,540 @@
   font-size: 11px;
 }
 
+/* =========================================
+   DAFTAR MATERI, KUIS, ASESMEN, PROJEK
+   ========================================= */
+
+.student-list {
+  padding: 22px;
+}
+
+.student-list .panel-header {
+  margin-bottom: 18px;
+}
+
+.student-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.student-list-item:last-child {
+  border-bottom: none;
+}
+
+.student-list-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.student-list-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #eaf2ff;
+  color: #285b98;
+  font-size: 18px;
+}
+
+.student-list-info strong {
+  display: block;
+  color: #1b3558;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.student-list-info p {
+  color: #8996a8;
+  font-size: 11px;
+  margin: 0 0 5px;
+  line-height: 1.6;
+}
+
+.student-list-info small {
+  display: block;
+  color: #8996a8;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.student-list-item > .student-status {
+  flex-shrink: 0;
+}
+
+.student-project-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   BUTTON
+   ========================================= */
+
+.student-button {
+  border: none;
+  outline: none;
+  padding: 9px 15px;
+  border-radius: 7px;
+  background: #285b98;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.student-button:hover {
+  background: #1b477d;
+}
+
+.student-back-button {
+  border: none;
+  background: transparent;
+  color: #285b98;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 20px;
+}
+
+.student-back-button:hover {
+  color: #1b3558;
+}
+
+.student-cancel-button {
+  border: 1px solid #dce3ec;
+  background: #ffffff;
+  color: #8996a8;
+  padding: 9px 15px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.student-cancel-button:hover {
+  background: #f5f7fa;
+}
+
+/* =========================================
+   DETAIL PROJEK
+   ========================================= */
+
+.student-project-detail {
+  margin-top: 8px;
+}
+
+.student-project-detail h3 {
+  color: #1b3558;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.student-project-detail > p {
+  color: #8996a8;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.student-project-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.student-project-meta span:first-child {
+  color: #8996a8;
+  font-size: 11px;
+}
+
+.student-project-meta strong {
+  color: #1b3558;
+  font-size: 11px;
+}
+
+/* UPLOAD */
+
+.student-upload-area {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #e6edf6;
+  border-radius: 10px;
+  background: #f9fbfe;
+}
+
+.student-upload-area h4 {
+  color: #1b3558;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.student-upload-area p {
+  color: #8996a8;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-bottom: 13px;
+}
+
+.student-upload-area input[type="file"] {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed #bdcde0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #8996a8;
+  font-size: 11px;
+  margin-bottom: 15px;
+}
+
+.student-selected-file {
+  color: #285b98 !important;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.student-confirm-upload {
+  margin-top: 18px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #eef4fc;
+}
+
+.student-confirm-upload p {
+  color: #1b3558;
+  margin-bottom: 12px;
+}
+
+.student-confirm-upload button {
+  margin-right: 8px;
+}
+
+/* NOTICE */
+
+.student-notice {
+  padding: 12px 15px;
+  margin: 15px 0;
+  border-radius: 8px;
+  background: #fff6e8;
+  color: #a66b20;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* EMPTY RESULT */
+
+.student-empty-result {
+  padding: 35px 15px;
+  text-align: center;
+}
+
+.student-empty-result p {
+  color: #8996a8;
+  font-size: 12px;
+}
+
+/* =========================================
+   DETAIL KUIS DAN ASESMEN
+   ========================================= */
+
+.student-task-detail {
+  margin-top: 4px;
+}
+
+.student-task-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 22px;
+  margin-bottom: 20px;
+}
+
+.student-task-heading h3 {
+  color: #1b3558;
+  font-size: 19px;
+  margin: 7px 0;
+}
+
+.student-task-heading p {
+  color: #8996a8;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.student-task-label {
+  color: #285b98;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* PETUNJUK */
+
+.student-task-instruction {
+  background: #f5f8fc;
+  border: 1px solid #e6edf6;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 22px 0;
+}
+
+.student-task-instruction strong {
+  color: #1b3558;
+  font-size: 13px;
+}
+
+.student-task-instruction p {
+  color: #8996a8;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+
+/* SOAL */
+
+.student-question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.student-question-card {
+  padding: 19px;
+  border: 1px solid #e8edf4;
+  border-radius: 10px;
+  background: #ffffff;
+  margin-top: 14px;
+}
+
+.student-question-number {
+  display: block;
+  color: #285b98;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.student-question-card > p {
+  color: #1b3558;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+/* PILIHAN JAWABAN */
+
+.student-answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.student-answer-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #526176;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.student-answer-option:hover {
+  border-color: #9bb6d8;
+  background: #f7faff;
+}
+
+.student-answer-option.selected {
+  border-color: #285b98;
+  background: #eef4fc;
+  color: #1b3558;
+}
+
+.student-answer-option input {
+  accent-color: #285b98;
+  cursor: pointer;
+}
+
+.student-option-letter {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: #edf2f8;
+  color: #285b98;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-answer-option.selected .student-option-letter {
+  background: #285b98;
+  color: #ffffff;
+}
+
+/* SUBMIT JAWABAN */
+
+.student-task-submit-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e8edf4;
+}
+
+.student-task-submit-area p {
+  color: #8996a8;
+  font-size: 11px;
+}
+
+/* =========================================
+   HASIL KUIS DAN ASESMEN
+   ========================================= */
+
+.student-task-result {
+  margin-top: 24px;
+}
+
+.student-task-result-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eaf8f0;
+  color: #26945b;
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+
+.student-task-result > h3 {
+  color: #1b3558;
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+
+.student-task-result > p {
+  color: #8996a8;
+  font-size: 12px;
+}
+
+/* NILAI */
+
+.student-task-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 22px;
+  margin: 20px 0;
+  border-radius: 10px;
+  background: #f5f8fc;
+  border: 1px solid #e6edf6;
+}
+
+.student-task-score-box span {
+  color: #8996a8;
+  font-size: 12px;
+}
+
+.student-task-score-box strong {
+  color: #285b98;
+  font-size: 38px;
+}
+
+.student-task-score-box small {
+  color: #8996a8;
+  font-size: 11px;
+}
+
+.student-answer-review-title {
+  color: #1b3558;
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+/* PEMBAHASAN */
+
+.student-question-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.student-question-top strong {
+  color: #285b98;
+  font-size: 12px;
+}
+
+.answer-correct {
+  color: #26945b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.answer-wrong {
+  color: #c47a36;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.student-answer-review,
+.student-correct-answer {
+  color: #8996a8;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.student-answer-review strong {
+  color: #1b3558;
+}
+
+.student-correct-answer strong {
+  color: #26945b;
+}
+
+.student-task-score {
+  display: block;
+  color: #285b98 !important;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
 @media (max-width: 700px) {
   .student-status {
     font-size: 9px;
@@ -67,5 +609,45 @@
 
   .student-info-panel {
     padding: 17px;
+  }
+
+  .student-list {
+    padding: 17px;
+  }
+
+  .student-list-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-list-item > .student-status {
+    margin-left: 57px;
+  }
+
+  .student-project-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 57px;
+  }
+
+  .student-task-heading {
+    flex-direction: column;
+  }
+
+  .student-task-submit-area {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-task-submit-area .student-button {
+    width: 100%;
+  }
+
+  .student-question-card {
+    padding: 14px;
+  }
+
+  .student-project-meta {
+    align-items: flex-start;
   }
 }

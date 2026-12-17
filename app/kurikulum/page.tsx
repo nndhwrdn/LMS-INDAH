@@ -1,1088 +1,1291 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import "../admin/admin.css";
 import "./kurikulum.css";
 
-type Menu =
-  | "Dashboard"
-  | "Student Management"
-  | "Teacher Management"
-  | "Academic Reports";
+type Menu = "Dashboard" | "Jadwal Guru" | "Rekap Aktivitas";
 
-const students = [
-  { name: "Aditya Nugraha", nis: "210450912", cls: "X - Science 1", attendance: 98, grade: 89.5 },
-  { name: "Bambang Pamungkas", nis: "210450877", cls: "XI - Social 1", attendance: 64, grade: 58.2 },
-  { name: "Citra Sari", nis: "210450955", cls: "XII - Arts", attendance: 92, grade: 81.0 },
-  { name: "Dedi Firmansyah", nis: "210450912", cls: "X - Science 2", attendance: 88, grade: 75.5 },
-  { name: "Nadia Putri", nis: "210450963", cls: "XI - Science 2", attendance: 96, grade: 91.0 },
-  { name: "Rizky Ramadhan", nis: "210450981", cls: "XII - Social 1", attendance: 85, grade: 78.5 },
-  { name: "Salsa Amelia", nis: "210450992", cls: "X - Arts", attendance: 94, grade: 86.0 },
-  { name: "Fajar Maulana", nis: "210451002", cls: "XI - Science 1", attendance: 72, grade: 69.0 },
-];
+type AdminRow = {
+  id?: string | number;
+  [key: string]: any;
+};
 
-const teachers = [
-  { initials: "SA", name: "Siti Aminah, M.Pd.", id: "CN-23001", subject: "Mathematics", classes: "X IPA 1, XII IPA 3", rating: "4.9", status: "Active" },
-  { initials: "AW", name: "Anton Wijaya, S.T.", id: "CN-23012", subject: "Computer Science", classes: "XII RPL 1, XII RPL 2", rating: "4.7", status: "Active" },
-  { initials: "RL", name: "Rina Larasati, M.Hum.", id: "CN-23045", subject: "English Literature", classes: "XI Bahasa 1", rating: "4.8", status: "On Leave" },
-  { initials: "BS", name: "Budi Santoso, S.Kom.", id: "CN-23056", subject: "Information Technology", classes: "X RPL 1, XI RPL 2", rating: "4.8", status: "Active" },
-  { initials: "DW", name: "Dewi Wulandari, S.Pd.", id: "CN-23063", subject: "Physics", classes: "X IPA 2, XI IPA 1", rating: "4.6", status: "Active" },
-];
+type Schedule = {
+  id: string;
+  teacher: string;
+  subject: string;
+  className: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+};
 
-const reports = [
-  { name: "Final Semester Performance - Grade 10", level: "10th Grade (SMA)", date: "Dec 14, 2023", status: "Completed" },
-  { name: "Mid-Term Academic Summary - Grade 11", level: "11th Grade (SMA)", date: "Nov 28, 2023", status: "Completed" },
-  { name: "Teacher KPI & Feedback Report", level: "All Faculty", date: "Nov 20, 2023", status: "Processing" },
-  { name: "Annual Enrollment & Retention Report", level: "Institutional", date: "Oct 15, 2023", status: "Completed" },
-];
+type Activity = {
+  id?: string | number;
+  name: string;
+  role: string;
+  activity: string;
+  subject: string;
+  time: string;
+};
+
+const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+const STORAGE = {
+  guru: "lms_admin_guru",
+  mapel: "lms_admin_mapel",
+  kelas: "lms_admin_kelas",
+  aktivitas: "lms_admin_aktivitas",
+  jadwal: "lms_kurikulum_jadwal",
+};
+
+const emptyForm = {
+  teacher: "",
+  subject: "",
+  className: "",
+  day: "Senin",
+  startTime: "07:00",
+  endTime: "08:00",
+};
+
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    const value = localStorage.getItem(key);
+    if (!value) return fallback;
+
+    const parsed = JSON.parse(value);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  return String(value).trim();
+}
+
+function getField(row: AdminRow, ...keys: string[]): string {
+  for (const key of keys) {
+    const value = row?.[key];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ""
+    ) {
+      return String(value).trim();
+    }
+  }
+
+  return "";
+}
+
+function getUnique(values: string[]): string[] {
+  return Array.from(
+    new Set(values.map((value) => safeText(value)).filter(Boolean))
+  );
+}
+
+function createId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function normalizeSchedule(item: any, index: number): Schedule {
+  return {
+    id: safeText(item?.id) || `jadwal-lama-${index}-${createId()}`,
+    teacher: getField(
+      item,
+      "teacher",
+      "Nama Guru",
+      "teacherName",
+      "namaGuru",
+      "guru"
+    ),
+    subject: getField(
+      item,
+      "subject",
+      "Nama Mata Pelajaran",
+      "subjectName",
+      "namaMapel",
+      "mapel",
+      "Mata Pelajaran"
+    ),
+    className: getField(
+      item,
+      "className",
+      "Nama Kelas",
+      "kelas",
+      "namaKelas",
+      "class"
+    ),
+    day: getField(item, "day", "hari") || "Senin",
+    startTime: getField(item, "startTime", "jamMulai", "mulai"),
+    endTime: getField(item, "endTime", "jamSelesai", "selesai"),
+  };
+}
+
+function downloadCSV(filename: string, rows: string[][]) {
+  const csv = rows
+    .map((row) =>
+      row
+        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+        .join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+}
 
 export default function KurikulumPage() {
-  const [active, setActive] = useState<Menu>("Dashboard");
+  const [activeMenu, setActiveMenu] = useState<Menu>("Dashboard");
+
+  const [teachers, setTeachers] = useState<AdminRow[]>([]);
+  const [subjects, setSubjects] = useState<AdminRow[]>([]);
+  const [classes, setClasses] = useState<AdminRow[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+
   const [search, setSearch] = useState("");
-  const [studentClass, setStudentClass] = useState("All Classes");
-  const [studentStatus, setStudentStatus] = useState("All Status");
-  const [teacherDepartment, setTeacherDepartment] = useState("All Departments");
-  const [showFilters, setShowFilters] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [activitySearch, setActivitySearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("Semua");
 
-  const filteredStudents = useMemo(
-    () =>
-      students.filter((student) => {
-        const matchesSearch = `${student.name} ${student.nis} ${student.cls}`
-          .toLowerCase()
-          .includes(search.toLowerCase());
+  const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedActivity, setSelectedActivity] =
+    useState<Activity | null>(null);
 
-        const matchesClass =
-          studentClass === "All Classes" ||
-          student.cls.includes(studentClass);
+  const [form, setForm] = useState(emptyForm);
 
-        const matchesStatus =
-          studentStatus === "All Status" ||
-          (studentStatus === "Needs Attention"
-            ? student.attendance < 75 || student.grade < 70
-            : student.attendance >= 75 && student.grade >= 70);
+  // MEMBACA DATA ADMIN DAN KURIKULUM
+  const loadData = () => {
+    const guruData = readStorage<AdminRow[]>(STORAGE.guru, []);
+    const mapelData = readStorage<AdminRow[]>(STORAGE.mapel, []);
+    const kelasData = readStorage<AdminRow[]>(STORAGE.kelas, []);
+    const aktivitasData = readStorage<AdminRow[]>(STORAGE.aktivitas, []);
+    const jadwalData = readStorage<any[]>(STORAGE.jadwal, []);
 
-        return matchesSearch && matchesClass && matchesStatus;
-      }),
-    [search, studentClass, studentStatus]
-  );
+    setTeachers(Array.isArray(guruData) ? guruData : []);
+    setSubjects(Array.isArray(mapelData) ? mapelData : []);
+    setClasses(Array.isArray(kelasData) ? kelasData : []);
 
-  const filteredTeachers = useMemo(
-    () =>
-      teachers.filter(
-        (teacher) =>
-          `${teacher.name} ${teacher.subject} ${teacher.id}`
-            .toLowerCase()
-            .includes(search.toLowerCase()) &&
-          (teacherDepartment === "All Departments" ||
-            teacher.subject === teacherDepartment)
-      ),
-    [search, teacherDepartment]
-  );
-
-  function notify(message: string) {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 2800);
-  }
-
-  function downloadCSV(filename: string, header: string[], rows: (string | number)[][]) {
-    const csv = [header, ...rows]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value).replaceAll('"', '""')}"`)
-          .join(",")
+    setActivities(
+      (Array.isArray(aktivitasData) ? aktivitasData : []).map(
+        (item, index) => ({
+          id: item?.id ?? index,
+          name:
+            getField(
+              item,
+              "Nama Pengguna",
+              "name",
+              "user",
+              "username",
+              "nama"
+            ) || "Pengguna",
+          role: getField(item, "Role", "role") || "-",
+          activity:
+            getField(
+              item,
+              "Aktivitas",
+              "activity",
+              "description",
+              "action"
+            ) || "Melakukan aktivitas",
+          subject:
+            getField(item, "Mata Pelajaran", "subject", "mapel") || "-",
+          time:
+            getField(item, "Waktu", "time", "date", "createdAt") || "-",
+        })
       )
-      .join("\n");
+    );
 
-    const blob = new Blob([csv], {
-      type: "text/csv;charset=utf-8;",
+    const normalizedSchedules = (
+      Array.isArray(jadwalData) ? jadwalData : []
+    ).map((item, index) => normalizeSchedule(item, index));
+
+    setSchedules(normalizedSchedules);
+  };
+
+  useEffect(() => {
+    loadData();
+
+    const handleStorage = () => loadData();
+    const handleFocus = () => loadData();
+
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
+
+  // PILIHAN GURU
+  const teacherOptions = useMemo(() => {
+    return getUnique(
+      teachers.map((item) =>
+        getField(
+          item,
+          "Nama Guru",
+          "name",
+          "nama",
+          "teacher",
+          "namaGuru",
+          "fullName"
+        )
+      )
+    );
+  }, [teachers]);
+
+  // PILIHAN MAPEL
+  const subjectOptions = useMemo(() => {
+    return getUnique(
+      subjects.map((item) =>
+        getField(
+          item,
+          "Nama Mata Pelajaran",
+          "name",
+          "nama",
+          "subject",
+          "Mata Pelajaran",
+          "mapel",
+          "namaMapel"
+        )
+      )
+    );
+  }, [subjects]);
+
+  // PILIHAN KELAS
+  const classOptions = useMemo(() => {
+    return getUnique(
+      classes.map((item) =>
+        getField(
+          item,
+          "Nama Kelas",
+          "name",
+          "nama",
+          "kelas",
+          "className",
+          "namaKelas"
+        )
+      )
+    );
+  }, [classes]);
+
+  // FILTER JADWAL
+  const filteredSchedules = useMemo(() => {
+    const keyword = safeText(search).toLowerCase();
+
+    return schedules.filter((item) => {
+      const teacher = safeText(item.teacher).toLowerCase();
+      const subject = safeText(item.subject).toLowerCase();
+      const className = safeText(item.className).toLowerCase();
+      const day = safeText(item.day).toLowerCase();
+
+      return (
+        teacher.includes(keyword) ||
+        subject.includes(keyword) ||
+        className.includes(keyword) ||
+        day.includes(keyword)
+      );
+    });
+  }, [schedules, search]);
+
+  // FILTER AKTIVITAS
+  const filteredActivities = useMemo(() => {
+    const keyword = safeText(activitySearch).toLowerCase();
+    const selectedRole = safeText(roleFilter).toLowerCase();
+
+    return activities.filter((item) => {
+      const name = safeText(item.name).toLowerCase();
+      const activity = safeText(item.activity).toLowerCase();
+      const role = safeText(item.role).toLowerCase();
+
+      const matchSearch =
+        name.includes(keyword) || activity.includes(keyword);
+
+      const matchRole =
+        roleFilter === "Semua" || role.includes(selectedRole);
+
+      return matchSearch && matchRole;
+    });
+  }, [activities, activitySearch, roleFilter]);
+
+  // SIMPAN JADWAL KE LOCAL STORAGE
+  const saveSchedules = (data: Schedule[]) => {
+    try {
+      localStorage.setItem(STORAGE.jadwal, JSON.stringify(data));
+      setSchedules(data);
+      return true;
+    } catch (error) {
+      console.error("Gagal menyimpan jadwal:", error);
+      alert("Jadwal gagal disimpan. Periksa penyimpanan browser kamu.");
+      return false;
+    }
+  };
+
+  // TAMBAH JADWAL
+  const handleAdd = () => {
+    setEditingId(null);
+    setForm({ ...emptyForm });
+    setShowModal(true);
+  };
+
+  // EDIT JADWAL
+  const handleEdit = (item: Schedule) => {
+    setEditingId(String(item.id));
+
+    setForm({
+      teacher: safeText(item.teacher),
+      subject: safeText(item.subject),
+      className: safeText(item.className),
+      day: safeText(item.day) || "Senin",
+      startTime: safeText(item.startTime),
+      endTime: safeText(item.endTime),
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    setShowModal(true);
+  };
 
-    link.href = url;
-    link.download = filename;
-    link.click();
+  // TUTUP MODAL
+  const closeModal = () => {
+    setShowModal(false);
+    setEditingId(null);
+    setForm({ ...emptyForm });
+  };
 
-    URL.revokeObjectURL(url);
-  }
+  // SIMPAN TAMBAH DAN EDIT
+  const handleSave = () => {
+    const cleanForm = {
+      teacher: safeText(form.teacher),
+      subject: safeText(form.subject),
+      className: safeText(form.className),
+      day: safeText(form.day),
+      startTime: safeText(form.startTime),
+      endTime: safeText(form.endTime),
+    };
 
-  function exportStudents() {
-    const header = [
-      "Student Name",
-      "NIS",
-      "Class",
-      "Attendance",
-      "Average Grade",
-    ];
+    if (
+      !cleanForm.teacher ||
+      !cleanForm.subject ||
+      !cleanForm.className ||
+      !cleanForm.day ||
+      !cleanForm.startTime ||
+      !cleanForm.endTime
+    ) {
+      alert("Mohon lengkapi semua data jadwal.");
+      return;
+    }
 
-    const rows = filteredStudents.map((s) => [
-      s.name,
-      s.nis,
-      s.cls,
-      `${s.attendance}%`,
-      s.grade,
+    if (cleanForm.endTime <= cleanForm.startTime) {
+      alert("Jam selesai harus lebih besar dari jam mulai.");
+      return;
+    }
+
+    // CEK JADWAL BENTROK
+    const conflict = schedules.some((item) => {
+      if (
+        editingId !== null &&
+        String(item.id) === String(editingId)
+      ) {
+        return false;
+      }
+
+      if (safeText(item.day) !== cleanForm.day) {
+        return false;
+      }
+
+      const existingStart = safeText(item.startTime);
+      const existingEnd = safeText(item.endTime);
+
+      if (!existingStart || !existingEnd) return false;
+
+      const overlap =
+        cleanForm.startTime < existingEnd &&
+        cleanForm.endTime > existingStart;
+
+      const sameTeacher =
+        safeText(item.teacher).toLowerCase() ===
+        cleanForm.teacher.toLowerCase();
+
+      const sameClass =
+        safeText(item.className).toLowerCase() ===
+        cleanForm.className.toLowerCase();
+
+      return overlap && (sameTeacher || sameClass);
+    });
+
+    if (conflict) {
+      alert("Jadwal bentrok dengan guru atau kelas lain.");
+      return;
+    }
+
+    let updatedSchedules: Schedule[];
+
+    if (editingId !== null) {
+      // UPDATE BERDASARKAN ID
+      const exists = schedules.some(
+        (item) => String(item.id) === String(editingId)
+      );
+
+      if (!exists) {
+        alert("Data jadwal yang ingin diedit tidak ditemukan. Silakan muat ulang halaman.");
+        return;
+      }
+
+      updatedSchedules = schedules.map((item) => {
+        if (String(item.id) === String(editingId)) {
+          return {
+            ...cleanForm,
+            id: String(editingId),
+          };
+        }
+
+        return item;
+      });
+    } else {
+      // TAMBAH DATA BARU
+      updatedSchedules = [
+        ...schedules,
+        {
+          ...cleanForm,
+          id: createId(),
+        },
+      ];
+    }
+
+    const success = saveSchedules(updatedSchedules);
+
+    if (success) {
+      closeModal();
+      alert(
+        editingId !== null
+          ? "Jadwal berhasil diperbarui."
+          : "Jadwal berhasil ditambahkan."
+      );
+    }
+  };
+
+  // HAPUS JADWAL
+  const handleDelete = (id: string) => {
+    const confirmed = window.confirm(
+      "Yakin ingin menghapus jadwal ini?"
+    );
+
+    if (!confirmed) return;
+
+    const updatedSchedules = schedules.filter(
+      (item) => String(item.id) !== String(id)
+    );
+
+    if (updatedSchedules.length === schedules.length) {
+      alert("Jadwal tidak ditemukan.");
+      return;
+    }
+
+    const success = saveSchedules(updatedSchedules);
+
+    if (success) {
+      alert("Jadwal berhasil dihapus.");
+    }
+  };
+
+  // EXPORT JADWAL
+  const exportSchedules = () => {
+    downloadCSV("Rekap-Jadwal-Guru.csv", [
+      [
+        "Guru",
+        "Mata Pelajaran",
+        "Kelas",
+        "Hari",
+        "Jam Mulai",
+        "Jam Selesai",
+      ],
+      ...filteredSchedules.map((item) => [
+        item.teacher,
+        item.subject,
+        item.className,
+        item.day,
+        item.startTime,
+        item.endTime,
+      ]),
     ]);
+  };
 
-    downloadCSV("student-report.csv", header, rows);
-  }
-
-  function exportTeachers() {
-    const header = [
-      "Teacher",
-      "ID",
-      "Subject",
-      "Managed Classes",
-      "Rating",
-      "Status",
-    ];
-
-    const rows = filteredTeachers.map((t) => [
-      t.name,
-      t.id,
-      t.subject,
-      t.classes,
-      t.rating,
-      t.status,
+  // EXPORT AKTIVITAS
+  const exportActivities = () => {
+    downloadCSV("Rekap-Aktivitas-LMS.csv", [
+      [
+        "Nama Pengguna",
+        "Role",
+        "Aktivitas",
+        "Mata Pelajaran",
+        "Waktu",
+      ],
+      ...filteredActivities.map((item) => [
+        item.name,
+        item.role,
+        item.activity,
+        item.subject,
+        item.time,
+      ]),
     ]);
+  };
 
-    downloadCSV("teacher-report.csv", header, rows);
-  }
+  const teacherActivityCount = activities.filter((item) =>
+    safeText(item.role).toLowerCase().includes("guru")
+  ).length;
 
-  const navItems: { label: Menu; icon: string }[] = [
-    { label: "Dashboard", icon: "▦" },
-    { label: "Teacher Management", icon: "♙" },
-    { label: "Student Management", icon: "♧" },
-    { label: "Academic Reports", icon: "▤" },
-  ];
+  const studentActivityCount = activities.filter((item) => {
+    const role = safeText(item.role).toLowerCase();
+    return role.includes("murid") || role.includes("siswa");
+  }).length;
 
   return (
-    <div className="kur-layout">
-      <aside className="kur-sidebar">
-        <div className="kur-brand">
-          <div className="brand-name">Citra Negara</div>
-          <div className="brand-subtitle">Academic Excellence</div>
+    <div className="admin-layout kurikulum-page">
+      <aside className="admin-sidebar">
+        <div className="brand">
+          <div className="brand-title">CITRA NEGARA</div>
+          <div className="brand-subtitle">E-Learning System</div>
         </div>
 
-        <nav className="kur-nav">
-          {navItems.map((item) => (
+        <nav className="sidebar-menu">
+          {(
+            ["Dashboard", "Jadwal Guru", "Rekap Aktivitas"] as Menu[]
+          ).map((menu) => (
             <button
-              key={item.label}
-              className={`kur-nav-item ${
-                active === item.label ? "active" : ""
+              key={menu}
+              type="button"
+              className={`sidebar-item ${
+                activeMenu === menu ? "active" : ""
               }`}
-              onClick={() => {
-                setActive(item.label);
-                setSearch("");
-              }}
+              onClick={() => setActiveMenu(menu)}
             >
-              <span className="nav-icon">{item.icon}</span>
-              {item.label}
+              <span className="admin-menu-icon">
+                {menu === "Dashboard"
+                  ? "▦"
+                  : menu === "Jadwal Guru"
+                    ? "▤"
+                    : "▥"}
+              </span>
+              <span>{menu}</span>
             </button>
           ))}
         </nav>
 
         <button
-          className="kur-logout"
+          type="button"
+          className="logout-button"
           onClick={() => (window.location.href = "/login")}
         >
-          <span>⇥</span> Logout
+          ↪ Logout
         </button>
       </aside>
 
-      <main className="kur-main">
-        <header className="kur-topbar">
-          <div className="top-search">
-            <span>⌕</span>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={
-                active === "Teacher Management"
-                  ? "Search teacher by name or ID..."
-                  : active === "Student Management"
-                  ? "Search students, NIS, or classes..."
-                  : "Search resources, teachers, or students..."
-              }
-            />
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div className="kurikulum-topbar-title">
+            <h3>Kurikulum</h3>
           </div>
 
-          <div className="top-actions">
-            <button
-              className="top-icon"
-              aria-label="Notifications"
-              onClick={() => notify("You are all caught up!")}
-            >
-              ♧<i />
-            </button>
-
-            <button
-              className="top-icon"
-              aria-label="Settings"
-              onClick={() => notify("Settings will be available soon.")}
-            >
-              ⚙
-            </button>
-
-            <div className="profile">
-              <div className="profile-text">
-                <strong>Admin Kurikulum</strong>
-                <small>ACADEMIC OVERSEER</small>
+          <div className="topbar-right">
+            <div className="admin-profile">
+              <div className="profile-avatar">K</div>
+              <div>
+                <strong>Kurikulum</strong>
+                <p>Administrator Akademik</p>
               </div>
-              <div className="profile-avatar">AK</div>
             </div>
           </div>
         </header>
 
-        <div className="kur-content">
-          {active === "Dashboard" && (
-            <Dashboard onNavigate={setActive} notify={notify} />
-          )}
+        <div className="content">
+          {/* DASHBOARD */}
+          {activeMenu === "Dashboard" && (
+            <>
+              <div className="page-heading">
+                <div>
+                  <h2>Dashboard Kurikulum</h2>
+                  <p>Ringkasan pengelolaan akademik sekolah.</p>
+                </div>
+              </div>
 
-          {active === "Student Management" && (
-            <StudentManagement
-              data={filteredStudents}
-              studentClass={studentClass}
-              setStudentClass={setStudentClass}
-              studentStatus={studentStatus}
-              setStudentStatus={setStudentStatus}
-              showFilters={showFilters}
-              setShowFilters={setShowFilters}
-              onExport={exportStudents}
-              notify={notify}
-            />
-          )}
-
-          {active === "Teacher Management" && (
-            <TeacherManagement
-              data={filteredTeachers}
-              department={teacherDepartment}
-              setDepartment={setTeacherDepartment}
-              onExport={exportTeachers}
-              notify={notify}
-            />
-          )}
-
-          {active === "Academic Reports" && (
-            <AcademicReports notify={notify} />
-          )}
-        </div>
-
-        {notice && <div className="kur-toast">{notice}</div>}
-      </main>
-    </div>
-  );
-}
-
-function Dashboard({
-  onNavigate,
-  notify,
-}: {
-  onNavigate: (menu: Menu) => void;
-  notify: (message: string) => void;
-}) {
-  const performances = [
-    {
-      initials: "DS",
-      name: "Drs. Ahmad Subagio",
-      role: "Mathematics Specialist",
-      grade: "92%",
-      stars: "★★★★★",
-    },
-    {
-      initials: "SR",
-      name: "Siti Rahmawati, M.Pd",
-      role: "Physics Department",
-      grade: "89%",
-      stars: "★★★★★",
-    },
-    {
-      initials: "BS",
-      name: "Budi Santoso, S.Kom",
-      role: "ICT & Digital Literacy",
-      grade: "85%",
-      stars: "★★★★☆",
-    },
-  ];
-
-  return (
-    <>
-      <section className="welcome-banner">
-        <div>
-          <h1>Halo, Admin Kurikulum!</h1>
-          <p>
-            Selamat datang kembali di Pusat Kendali Akademik Citra Negara.
-            Pantau performa sekolah dan kelola kurikulum Anda secara efisien.
-          </p>
-
-          <div className="banner-actions">
-            <button
-              className="btn-blue"
-              onClick={() => onNavigate("Academic Reports")}
-            >
-              Lihat Jadwal Hari Ini
-            </button>
-
-            <button
-              className="btn-outline-light"
-              onClick={() => onNavigate("Academic Reports")}
-            >
-              Download Laporan Bulanan
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="stat-grid">
-        <StatCard icon="♧" label="Total Guru" value="124" />
-        <StatCard icon="♟" label="Total Murid" value="2,840" />
-        <StatCard icon="▣" label="Kelas Aktif" value="56" />
-      </section>
-
-      <div className="dashboard-grid">
-        <section className="panel performance-panel">
-          <div className="panel-heading">
-            <h2>Teacher Performance Overview</h2>
-            <div className="mini-tabs">
-              <button>This Week</button>
-              <button className="selected">Monthly</button>
-            </div>
-          </div>
-
-          <div className="performance-list">
-            {performances.map((p) => (
-              <div className="performance-row" key={p.name}>
-                <div className="teacher-person">
-                  <div className="person-avatar">{p.initials}</div>
+              <div className="stats-grid">
+                <div className="stat-card">
+                  <div className="stat-icon">♙</div>
                   <div>
-                    <strong>{p.name}</strong>
-                    <small>{p.role}</small>
+                    <p>Total Guru</p>
+                    <h2>{teachers.length}</h2>
                   </div>
                 </div>
 
-                <div className="performance-metric">
-                  <small>Avg Grade</small>
-                  <b>{p.grade}</b>
+                <div className="stat-card">
+                  <div className="stat-icon">▤</div>
+                  <div>
+                    <p>Total Mata Pelajaran</p>
+                    <h2>{subjects.length}</h2>
+                  </div>
                 </div>
 
-                <div className="performance-metric">
-                  <small>Satisfaction</small>
-                  <b className="stars">{p.stars}</b>
+                <div className="stat-card">
+                  <div className="stat-icon">▣</div>
+                  <div>
+                    <p>Total Kelas</p>
+                    <h2>{classes.length}</h2>
+                  </div>
                 </div>
 
-                <button
-                  className="dots"
-                  onClick={() => notify(`Performance ${p.name}`)}
-                >
-                  ⋮
-                </button>
+                <div className="stat-card">
+                  <div className="stat-icon">◷</div>
+                  <div>
+                    <p>Total Jadwal</p>
+                    <h2>{schedules.length}</h2>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
-        </section>
 
-        <section className="panel schedule-panel">
-          <div className="panel-heading">
-            <h2>Schedule Summary</h2>
-            <small className="date-label">
-              Today, 24
-              <br />
-              May
-            </small>
-          </div>
+              <div className="panel kurikulum-panel">
+                <div className="panel-header">
+                  <div>
+                    <h3>Jadwal Guru Terbaru</h3>
+                    <p>
+                      Ringkasan jadwal mengajar yang telah dibuat.
+                    </p>
+                  </div>
 
-          <div className="schedule-list">
-            <Schedule
-              time="08:00"
-              end="09:30"
-              title="Kurikulum Meeting"
-              detail="Ruang Rapat Utama"
-              dark
-            />
-            <Schedule
-              time="10:00"
-              end="11:30"
-              title="Class Observation"
-              detail="Grade 12 Science"
-            />
-            <Schedule
-              time="13:00"
-              end="15:00"
-              title="LMS Update Workshop"
-              detail="Lab Komputer 2"
-            />
-            <Schedule
-              time="15:30"
-              end="17:00"
-              title="Academic Reporting"
-              detail="Review Period Q2"
-            />
-          </div>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => setActiveMenu("Jadwal Guru")}
+                  >
+                    Kelola Jadwal
+                  </button>
+                </div>
 
-          <button
-            className="add-schedule"
-            onClick={() => notify("Form jadwal akan segera tersedia.")}
-          >
-            ＋ Add New Schedule
-          </button>
-        </section>
-      </div>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Guru</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Kelas</th>
+                        <th>Hari</th>
+                        <th>Waktu</th>
+                      </tr>
+                    </thead>
 
-      <section className="bottom-stats">
-        <div className="bottom-stat">
-          <span>▣</span>
-          <div>
-            <small>Pending Reviews</small>
-            <strong>12 Teachers</strong>
-          </div>
-        </div>
+                    <tbody>
+                      {schedules.slice(0, 5).map((item) => (
+                        <tr key={item.id}>
+                          <td>{item.teacher || "-"}</td>
+                          <td>{item.subject || "-"}</td>
+                          <td>{item.className || "-"}</td>
+                          <td>{item.day || "-"}</td>
+                          <td>
+                            {item.startTime || "-"} -{" "}
+                            {item.endTime || "-"}
+                          </td>
+                        </tr>
+                      ))}
 
-        <div className="bottom-stat">
-          <span>♧</span>
-          <div>
-            <small>Graduation Readiness</small>
-            <strong>94.2%</strong>
-          </div>
-        </div>
+                      {schedules.length === 0 && (
+                        <tr>
+                          <td colSpan={5}>
+                            Belum ada jadwal guru.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-        <div className="bottom-stat">
-          <span>☁</span>
-          <div>
-            <small>System Uptime</small>
-            <strong>99.9%</strong>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
+              <div className="panel kurikulum-panel">
+                <div className="panel-header">
+                  <div>
+                    <h3>Ringkasan Aktivitas</h3>
+                    <p>Aktivitas terbaru pengguna LMS.</p>
+                  </div>
 
-function StatCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="stat-card">
-      <span className="stat-icon">{icon}</span>
-      <small>{label}</small>
-      <strong>{value}</strong>
-    </div>
-  );
-}
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() =>
+                      setActiveMenu("Rekap Aktivitas")
+                    }
+                  >
+                    Lihat Aktivitas
+                  </button>
+                </div>
 
-function Schedule({
-  time,
-  end,
-  title,
-  detail,
-  dark = false,
-}: {
-  time: string;
-  end: string;
-  title: string;
-  detail: string;
-  dark?: boolean;
-}) {
-  return (
-    <div className={`schedule-item ${dark ? "dark" : ""}`}>
-      <div className="schedule-time">
-        {time}
-        <br />
-        {end}
-      </div>
-      <div>
-        <strong>{title}</strong>
-        <small>{detail}</small>
-      </div>
-    </div>
-  );
-}
-
-function StudentManagement(props: {
-  data: typeof students;
-  studentClass: string;
-  setStudentClass: (v: string) => void;
-  studentStatus: string;
-  setStudentStatus: (v: string) => void;
-  showFilters: boolean;
-  setShowFilters: (v: boolean) => void;
-  onExport: () => void;
-  notify: (m: string) => void;
-}) {
-  return (
-    <>
-      <div className="page-heading-row">
-        <div>
-          <h1>Student Management</h1>
-          <p>
-            Oversee academic standing and records for the entire student body.
-          </p>
-        </div>
-
-        <button
-          className="btn-navy"
-          onClick={() =>
-            props.notify("Form registrasi siswa akan segera tersedia.")
-          }
-        >
-          ♟ &nbsp; Register New Student
-        </button>
-      </div>
-
-      <section className="student-stats">
-        <div className="student-stat">
-          <small>Total Students</small>
-          <strong>1,248</strong>
-          <span className="green-text">↗ +2.1% this month</span>
-          <div className="stat-watermark">♟</div>
-        </div>
-
-        <div className="student-stat">
-          <small>
-            Students Needing
-            <br />
-            Attention
-          </small>
-          <strong className="red-text">42</strong>
-          <span>
-            Low grades or &lt;75%
-            <br />
-            attendance
-          </span>
-          <div className="alert-watermark">△</div>
-        </div>
-
-        <div className="student-stat">
-          <small>Average Attendance</small>
-          <strong className="blue-text">94.2%</strong>
-          <span className="green-text">↗ Above target (90%)</span>
-          <div className="stat-watermark">♧</div>
-        </div>
-      </section>
-
-      <section className="table-panel">
-        <div className="table-toolbar">
-          <div className="filter-left">
-            <label>Class:</label>
-            <select
-              value={props.studentClass}
-              onChange={(e) => props.setStudentClass(e.target.value)}
-            >
-              <option>All Classes</option>
-              <option>X</option>
-              <option>XI</option>
-              <option>XII</option>
-            </select>
-
-            <label>Status:</label>
-            <select
-              value={props.studentStatus}
-              onChange={(e) => props.setStudentStatus(e.target.value)}
-            >
-              <option>All Status</option>
-              <option>Needs Attention</option>
-              <option>Good Standing</option>
-            </select>
-          </div>
-
-          <div className="filter-right">
-            <button
-              className="btn-light"
-              onClick={() => props.setShowFilters(!props.showFilters)}
-            >
-              ☷ &nbsp; Advanced Filters
-            </button>
-
-            <button className="btn-light" onClick={props.onExport}>
-              ⇩ &nbsp; Export CSV
-            </button>
-          </div>
-        </div>
-
-        {props.showFilters && (
-          <div className="advanced-filter">
-            Showing students based on class and academic status. Use the
-            search field above to find a name or NIS.
-          </div>
-        )}
-
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>STUDENT NAME</th>
-                <th>NIS</th>
-                <th>CLASS</th>
-                <th>ATTENDANCE</th>
-                <th>AVG. GRADE</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {props.data.map((s, i) => (
-                <tr key={s.nis + s.name}>
-                  <td>
-                    <div className="student-person">
-                      <span className={`student-avatar avatar-${i % 4}`}>
-                        {s.name
-                          .split(" ")
-                          .map((x) => x[0])
-                          .slice(0, 2)
-                          .join("")}
-                      </span>
-                      <div>
-                        <strong>{s.name}</strong>
-                        <small>
-                          {s.name.toLowerCase().replaceAll(" ", ".")}
-                          @citr negara.sch.id
-                        </small>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td>{s.nis}</td>
-
-                  <td>
-                    <span className="class-pill">{s.cls}</span>
-                  </td>
-
-                  <td>
-                    <div className="attendance-cell">
-                      <strong
-                        className={
-                          s.attendance < 75 ? "red-text" : "green-text"
-                        }
-                      >
-                        {s.attendance}%
-                      </strong>
-                      <span className="progress">
-                        <i style={{ width: `${s.attendance}%` }} />
-                      </span>
-                    </div>
-                  </td>
-
-                  <td>
-                    <strong className={s.grade < 70 ? "red-text" : ""}>
-                      {s.grade.toFixed(1)}
-                    </strong>
-                  </td>
-
-                  <td>
-                    <div className="action-buttons">
-                      <button
-                        onClick={() =>
-                          props.notify(`Melihat profil ${s.name}`)
-                        }
-                      >
-                        ◎
-                      </button>
-                      <button
-                        onClick={() =>
-                          props.notify(`Mengedit data ${s.name}`)
-                        }
-                      >
-                        ✎
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="table-footer">
-          <span>
-            Showing {props.data.length ? 1 : 0} to {props.data.length} of
-            1,248 students
-          </span>
-
-          <div className="pagination">
-            <button>‹</button>
-            <button className="current">1</button>
-            <button>2</button>
-            <button>3</button>
-            <span>...</span>
-            <button>125</button>
-            <button>›</button>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function TeacherManagement(props: {
-  data: typeof teachers;
-  department: string;
-  setDepartment: (v: string) => void;
-  onExport: () => void;
-  notify: (m: string) => void;
-}) {
-  return (
-    <>
-      <div className="page-heading-row teacher-heading">
-        <div>
-          <div className="breadcrumbs">
-            Management &nbsp;›&nbsp; <b>Teacher Management</b>
-          </div>
-          <h1>Teaching Staff Directory</h1>
-          <p>
-            Manage educator profiles, assignments, and performance monitoring.
-          </p>
-        </div>
-
-        <button className="btn-navy" onClick={props.onExport}>
-          ⇩ &nbsp; Export Teacher Data
-        </button>
-      </div>
-
-      <section className="teacher-overview">
-        <div className="overview-card">
-          <span>♟</span>
-          <small className="green-text">↗ +4 this month</small>
-          <label>Total Teachers</label>
-          <strong>128</strong>
-        </div>
-
-        <div className="overview-card">
-          <span>▣</span>
-          <small>Active Courses</small>
-          <label>Subjects Managed</label>
-          <strong>42</strong>
-        </div>
-
-        <div className="rating-card">
-          <small>Average Performance</small>
-          <strong>
-            4.8 / 5.0 <span>★★★★★</span>
-          </strong>
-          <p>
-            Based on student and peer evaluations for Semester 2
-          </p>
-        </div>
-      </section>
-
-      <section className="teacher-table-panel">
-        <div className="teacher-table-toolbar">
-          <select
-            value={props.department}
-            onChange={(e) => props.setDepartment(e.target.value)}
-          >
-            <option>All Departments</option>
-            <option>Mathematics</option>
-            <option>Computer Science</option>
-            <option>English Literature</option>
-            <option>Information Technology</option>
-            <option>Physics</option>
-          </select>
-
-          <span>
-            Performance: <b>High</b>
-          </span>
-
-          <small>Showing 1-{props.data.length} of 128 Teachers</small>
-        </div>
-
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>TEACHER INFO</th>
-                <th>SUBJECT</th>
-                <th>MANAGED CLASS</th>
-                <th>RATING</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {props.data.map((t, i) => (
-                <tr key={t.id}>
-                  <td>
-                    <div className="student-person">
-                      <span className={`teacher-avatar teacher-color-${i % 4}`}>
-                        {t.initials}
-                      </span>
-                      <div>
-                        <strong>{t.name}</strong>
-                        <small>ID: {t.id}</small>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td>{t.subject}</td>
-                  <td>{t.classes}</td>
-
-                  <td>
-                    <b>
-                      {t.rating} <span className="stars">★</span>
-                    </b>
-                  </td>
-
-                  <td>
-                    <span
-                      className={`status-pill ${
-                        t.status === "Active"
-                          ? "status-active"
-                          : "status-leave"
-                      }`}
+                <div className="dashboard-data-list">
+                  {activities.slice(0, 5).map((item, index) => (
+                    <div
+                      className="activity-item"
+                      key={item.id ?? index}
                     >
-                      {t.status}
-                    </span>
-                  </td>
+                      <div className="activity-icon">◉</div>
 
-                  <td>
+                      <div className="activity-text">
+                        <strong>{item.name || "Pengguna"}</strong>
+                        <p>{item.activity || "-"}</p>
+                        <small>{item.time || "-"}</small>
+                      </div>
+                    </div>
+                  ))}
+
+                  {activities.length === 0 && (
+                    <div className="kurikulum-empty">
+                      Belum ada aktivitas yang tercatat.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* JADWAL GURU */}
+          {activeMenu === "Jadwal Guru" && (
+            <>
+              <div className="page-heading">
+                <div>
+                  <h2>Jadwal Guru</h2>
+                  <p>
+                    Atur penempatan guru pengampu berdasarkan mata
+                    pelajaran dan kelas.
+                  </p>
+                </div>
+              </div>
+
+              <div className="table-card kurikulum-table-card">
+                <div className="manager-header">
+                  <div>
+                    <h3>Data Jadwal Guru</h3>
+                    <p className="data-count">
+                      Total {schedules.length} jadwal
+                    </p>
+                  </div>
+
+                  <div className="manager-actions">
+                    <input
+                      type="text"
+                      placeholder="Cari guru, mapel, kelas..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+
                     <button
-                      className="dots"
-                      onClick={() => props.notify(`Detail guru ${t.name}`)}
+                      type="button"
+                      className="primary-button"
+                      onClick={exportSchedules}
                     >
-                      ⋮
+                      ↓ Export CSV
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
 
-        <div className="table-footer">
-          <span>Previous</span>
-
-          <div className="pagination">
-            <button className="current">1</button>
-            <button>2</button>
-            <button>3</button>
-            <span>...</span>
-            <button>13</button>
-          </div>
-
-          <button className="text-button">Next</button>
-        </div>
-      </section>
-
-      <div className="teacher-lower-grid">
-        <section className="panel trends-panel">
-          <h2>Staffing Performance Trends</h2>
-          <p>
-            Aggregate evaluation scores across different academic departments
-            for the current academic year.
-          </p>
-
-          <Trend label="Science & Mathematics" value={92} />
-          <Trend label="Language & Arts" value={88} />
-          <Trend label="Information Technology" value={96} />
-
-          <button
-            className="text-button"
-            onClick={() => props.notify("Analisis detail belum tersedia.")}
-          >
-            View Detailed Analysis →
-          </button>
-        </section>
-
-        <section className="growth-card">
-          <span>♧</span>
-          <h3>Professional Growth</h3>
-          <p>
-            12 teachers are currently enrolled in 'Digital Pedagogy 2024'
-            certification.
-          </p>
-
-          <button
-            onClick={() =>
-              props.notify("Halaman pelatihan akan segera tersedia.")
-            }
-          >
-            Manage Training
-          </button>
-        </section>
-      </div>
-    </>
-  );
-}
-
-function Trend({
-  label,
-  value,
-}: {
-  label: string;
-  value: number;
-}) {
-  return (
-    <div className="trend-row">
-      <div>
-        <span>{label}</span>
-        <b>{value}% Satisfaction</b>
-      </div>
-      <div className="trend-track">
-        <i style={{ width: `${value}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function AcademicReports({
-  notify,
-}: {
-  notify: (message: string) => void;
-}) {
-  return (
-    <>
-      <div className="reports-heading">
-        <div>
-          <h1>Academic Reports</h1>
-          <p>
-            Generate, view, and manage curriculum-wide
-            <br />
-            performance metrics.
-          </p>
-        </div>
-
-        <div className="report-controls">
-          <label>
-            Academic Year
-            <select defaultValue="2023/2024">
-              <option>2023/2024</option>
-              <option>2024/2025</option>
-              <option>2025/2026</option>
-            </select>
-          </label>
-
-          <label>
-            Semester
-            <select defaultValue="Ganjil (Odd)">
-              <option>Ganjil (Odd)</option>
-              <option>Genap (Even)</option>
-            </select>
-          </label>
-
-          <button
-            className="btn-navy"
-            onClick={() => notify("Laporan akademik sedang dibuat.")}
-          >
-            ⇧ &nbsp; Generate Academic Report
-          </button>
-        </div>
-      </div>
-
-      <section className="reports-panel">
-        <div className="panel-heading">
-          <h2>Recent Reports</h2>
-
-          <div className="report-actions">
-            <button
-              className="btn-light"
-              onClick={() => notify("Filter laporan dipilih.")}
-            >
-              ☷ Filter
-            </button>
-
-            <button
-              className="text-button"
-              onClick={() =>
-                notify("Export CSV laporan akan segera tersedia.")
-              }
-            >
-              ⇩ Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>REPORT NAME</th>
-                <th>LEVEL</th>
-                <th>GENERATED DATE</th>
-                <th>STATUS</th>
-                <th>ACTION</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {reports.map((r) => (
-                <tr key={r.name}>
-                  <td>
-                    <div className="report-name">
-                      <span>▤</span>
-                      <strong>{r.name}</strong>
-                    </div>
-                  </td>
-
-                  <td>{r.level}</td>
-                  <td>{r.date}</td>
-
-                  <td>
-                    <span
-                      className={`status-pill ${
-                        r.status === "Completed"
-                          ? "status-active"
-                          : "status-processing"
-                      }`}
-                    >
-                      {r.status}
-                    </span>
-                  </td>
-
-                  <td>
                     <button
-                      className="download-link"
-                      onClick={() =>
-                        notify(`${r.name}: file demo belum tersedia.`)
+                      type="button"
+                      className="primary-button"
+                      onClick={handleAdd}
+                    >
+                      + Tambah Jadwal
+                    </button>
+                  </div>
+                </div>
+
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Guru Pengampu</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Kelas</th>
+                        <th>Hari</th>
+                        <th>Waktu</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {filteredSchedules.map((item, index) => (
+                        <tr key={item.id}>
+                          <td>{index + 1}</td>
+                          <td>{item.teacher || "-"}</td>
+                          <td>{item.subject || "-"}</td>
+                          <td>{item.className || "-"}</td>
+                          <td>{item.day || "-"}</td>
+                          <td>
+                            {item.startTime || "-"} -{" "}
+                            {item.endTime || "-"}
+                          </td>
+                          <td>
+                            <div className="kurikulum-action-buttons">
+                              <button
+                                type="button"
+                                className="edit-button"
+                                onClick={() => handleEdit(item)}
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() =>
+                                  handleDelete(item.id)
+                                }
+                              >
+                                Hapus
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+
+                      {filteredSchedules.length === 0 && (
+                        <tr>
+                          <td colSpan={7}>
+                            Jadwal tidak ditemukan.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="manager-footer">
+                  Menampilkan {filteredSchedules.length} dari{" "}
+                  {schedules.length} jadwal
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* REKAP AKTIVITAS */}
+          {activeMenu === "Rekap Aktivitas" && (
+            <>
+              <div className="page-heading">
+                <div>
+                  <h2>Rekap Aktivitas</h2>
+                  <p>
+                    Pantau aktivitas guru dan murid dalam LMS.
+                  </p>
+                </div>
+              </div>
+
+              <div className="stats-grid kurikulum-activity-stats">
+                <div className="stat-card">
+                  <div className="stat-icon">◉</div>
+                  <div>
+                    <p>Total Aktivitas</p>
+                    <h2>{activities.length}</h2>
+                  </div>
+                </div>
+
+                <div className="stat-card">
+                  <div className="stat-icon">♙</div>
+                  <div>
+                    <p>Aktivitas Guru</p>
+                    <h2>{teacherActivityCount}</h2>
+                  </div>
+                </div>
+
+                <div className="stat-card">
+                  <div className="stat-icon">♧</div>
+                  <div>
+                    <p>Aktivitas Murid</p>
+                    <h2>{studentActivityCount}</h2>
+                  </div>
+                </div>
+              </div>
+
+              <div className="table-card kurikulum-table-card">
+                <div className="manager-header">
+                  <div>
+                    <h3>Data Aktivitas Pengguna</h3>
+                    <p className="data-count">
+                      Total {filteredActivities.length} aktivitas
+                    </p>
+                  </div>
+
+                  <div className="manager-actions">
+                    <input
+                      type="text"
+                      placeholder="Cari nama atau aktivitas..."
+                      value={activitySearch}
+                      onChange={(e) =>
+                        setActivitySearch(e.target.value)
+                      }
+                    />
+
+                    <select
+                      value={roleFilter}
+                      onChange={(e) =>
+                        setRoleFilter(e.target.value)
                       }
                     >
-                      ⇩ Download
+                      <option value="Semua">Semua Role</option>
+                      <option value="Guru">Guru</option>
+                      <option value="Murid">Murid</option>
+                    </select>
+
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={exportActivities}
+                    >
+                      ↓ Download Rekap
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                </div>
+
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Nama Pengguna</th>
+                        <th>Role</th>
+                        <th>Aktivitas</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Waktu</th>
+                        <th>Detail</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {filteredActivities.map((item, index) => (
+                        <tr key={item.id ?? index}>
+                          <td>{index + 1}</td>
+                          <td>{item.name}</td>
+                          <td>{item.role}</td>
+                          <td>{item.activity}</td>
+                          <td>{item.subject}</td>
+                          <td>{item.time}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="edit-button"
+                              onClick={() =>
+                                setSelectedActivity(item)
+                              }
+                            >
+                              Detail
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+
+                      {filteredActivities.length === 0 && (
+                        <tr>
+                          <td colSpan={7}>
+                            Belum ada aktivitas yang ditemukan.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="manager-footer">
+                  Menampilkan {filteredActivities.length} aktivitas
+                </div>
+              </div>
+            </>
+          )}
         </div>
-      </section>
+      </main>
 
-      <section className="top-subjects">
-        <h2>Top Performing Subjects</h2>
-
-        {[
-          ["Mathematics", "Dr. Sarah Wilson", "89.4%"],
-          ["Physics", "Prof. Ahmad", "86.2%"],
-          ["English Literature", "Jane Doe, M.Pd", "85.9%"],
-          ["Bahasa Indonesia", "Budi Santoso", "84.1%"],
-        ].map(([subject, teacher, score], i) => (
-          <div
-            className={`subject-row ${
-              i === 0 ? "subject-featured" : ""
-            }`}
-            key={subject}
-          >
-            <span>▤</span>
-            <div>
-              <strong>{subject}</strong>
-              <small>{teacher}</small>
-            </div>
-            <b>{score}</b>
-          </div>
-        ))}
-
-        <button
-          onClick={() =>
-            notify("Daftar seluruh mata pelajaran akan segera tersedia.")
-          }
+      {/* MODAL TAMBAH / EDIT JADWAL */}
+      {showModal && (
+        <div
+          className="admin-modal-overlay"
+          onClick={closeModal}
         >
-          View All Subjects
-        </button>
-      </section>
-    </>
+          <div
+            className="admin-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-modal-header">
+              <h3>
+                {editingId !== null
+                  ? "Edit Jadwal Guru"
+                  : "Tambah Jadwal Guru"}
+              </h3>
+
+              <button
+                type="button"
+                className="modal-close"
+                onClick={closeModal}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="admin-modal-body">
+              <div className="form-group">
+                <label>Guru Pengampu</label>
+
+                <select
+                  value={form.teacher}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      teacher: e.target.value,
+                    })
+                  }
+                >
+                  <option value="">Pilih Guru</option>
+
+                  {getUnique([
+                    ...teacherOptions,
+                    form.teacher,
+                  ])
+                    .filter(Boolean)
+                    .map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                </select>
+
+                {teacherOptions.length === 0 && (
+                  <small className="kurikulum-help">
+                    Belum ada data guru. Tambahkan guru melalui menu
+                    Admin.
+                  </small>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label>Mata Pelajaran</label>
+
+                <select
+                  value={form.subject}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      subject: e.target.value,
+                    })
+                  }
+                >
+                  <option value="">Pilih Mata Pelajaran</option>
+
+                  {getUnique([
+                    ...subjectOptions,
+                    form.subject,
+                  ])
+                    .filter(Boolean)
+                    .map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                </select>
+
+                {subjectOptions.length === 0 && (
+                  <small className="kurikulum-help">
+                    Belum ada data mata pelajaran. Tambahkan mapel
+                    melalui menu Admin.
+                  </small>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label>Kelas</label>
+
+                <select
+                  value={form.className}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      className: e.target.value,
+                    })
+                  }
+                >
+                  <option value="">Pilih Kelas</option>
+
+                  {getUnique([
+                    ...classOptions,
+                    form.className,
+                  ])
+                    .filter(Boolean)
+                    .map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                </select>
+
+                {classOptions.length === 0 && (
+                  <small className="kurikulum-help">
+                    Belum ada data kelas. Tambahkan kelas melalui
+                    menu Admin.
+                  </small>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label>Hari</label>
+
+                <select
+                  value={form.day}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      day: e.target.value,
+                    })
+                  }
+                >
+                  {DAYS.map((day) => (
+                    <option key={day} value={day}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="kurikulum-time-grid">
+                <div className="form-group">
+                  <label>Jam Mulai</label>
+
+                  <input
+                    type="time"
+                    value={form.startTime}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        startTime: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Jam Selesai</label>
+
+                  <input
+                    type="time"
+                    value={form.endTime}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        endTime: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-modal-footer">
+              <button
+                type="button"
+                className="modal-cancel"
+                onClick={closeModal}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                className="modal-save"
+                onClick={handleSave}
+              >
+                {editingId !== null
+                  ? "Simpan Perubahan"
+                  : "Simpan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DETAIL AKTIVITAS */}
+      {selectedActivity && (
+        <div
+          className="admin-modal-overlay"
+          onClick={() => setSelectedActivity(null)}
+        >
+          <div
+            className="admin-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-modal-header">
+              <h3>Detail Aktivitas</h3>
+
+              <button
+                type="button"
+                className="modal-close"
+                onClick={() => setSelectedActivity(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="admin-modal-body">
+              <div className="form-group">
+                <label>Nama Pengguna</label>
+                <p>{selectedActivity.name}</p>
+              </div>
+
+              <div className="form-group">
+                <label>Role</label>
+                <p>{selectedActivity.role}</p>
+              </div>
+
+              <div className="form-group">
+                <label>Aktivitas</label>
+                <p>{selectedActivity.activity}</p>
+              </div>
+
+              <div className="form-group">
+                <label>Mata Pelajaran</label>
+                <p>{selectedActivity.subject}</p>
+              </div>
+
+              <div className="form-group">
+                <label>Waktu</label>
+                <p>{selectedActivity.time}</p>
+              </div>
+            </div>
+
+            <div className="admin-modal-footer">
+              <button
+                type="button"
+                className="modal-cancel"
+                onClick={() => setSelectedActivity(null)}
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

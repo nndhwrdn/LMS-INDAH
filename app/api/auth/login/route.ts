@@ -34,13 +34,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Cari akun berdasarkan email
+    // Cari user
     const user = await User.findOne({ email });
-
-    console.log("LOGIN CHECK:", {
-      userFound: Boolean(user),
-      role: user?.role ?? null,
-    });
 
     if (!user) {
       return NextResponse.json(
@@ -53,12 +48,25 @@ export async function POST(request: Request) {
     }
 
     // Periksa password
-    const passwordMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    let passwordMatch = false;
 
-    console.log("PASSWORD MATCH:", passwordMatch);
+    const isBcryptHash =
+      /^\$2[aby]\$/.test(user.password);
+
+    if (isBcryptHash) {
+      passwordMatch = await bcrypt.compare(
+        password,
+        user.password
+      );
+    } else {
+      // Migrasi password lama yang masih berupa teks biasa
+      if (user.password === password) {
+        user.password = await bcrypt.hash(password, 10);
+        await user.save();
+
+        passwordMatch = true;
+      }
+    }
 
     if (!passwordMatch) {
       return NextResponse.json(
@@ -70,6 +78,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // JWT Secret
     const jwtSecret = process.env.JWT_SECRET;
 
     if (!jwtSecret) {
@@ -82,6 +91,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Buat token
     const token = jwt.sign(
       {
         id: user._id.toString(),
@@ -120,6 +130,7 @@ export async function POST(request: Request) {
     });
 
     return response;
+
   } catch (error) {
     console.error("LOGIN ERROR:", error);
 

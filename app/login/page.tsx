@@ -13,7 +13,6 @@ export default function LoginPage() {
   const [role, setRole] = useState("MURID");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,14 +37,12 @@ export default function LoginPage() {
       });
 
       const text = await response.text();
-
       let data;
 
       try {
         data = JSON.parse(text);
       } catch {
         console.error("Respons API bukan JSON:", text);
-
         throw new Error(
           "Server login mengalami error. Cek terminal VS Code."
         );
@@ -57,28 +54,22 @@ export default function LoginPage() {
         );
       }
 
-      // REDIRECT BERDASARKAN ROLE DATABASE
       switch (data.user.role) {
         case "ADMIN":
           router.push("/admin");
           break;
-
         case "GURU":
           router.push("/guru");
           break;
-
         case "MURID":
           router.push("/siswa");
           break;
-
         case "KEPSEK":
           router.push("/kepsek");
           break;
-
         case "WAKAKURI":
           router.push("/kurikulum");
           break;
-
         default:
           router.push("/");
       }
@@ -95,35 +86,39 @@ export default function LoginPage() {
     <main className="login-page">
       {/* BAGIAN KIRI */}
       <section className="login-left">
-        <div className="brand-area">
-          <div className="logo-wrapper">
-            <div className="logo-glow"></div>
+        <div className="coffee-decoration coffee-decoration-one" />
+        <div className="coffee-decoration coffee-decoration-two" />
 
-            <img
-              src="/logo-citra-negara.png"
-              alt="Logo SMK Citra Negara"
-              className="school-logo"
-            />
+        <div className="brand-area">
+          <div className="brand-top">
+            <div className="brand-name">
+              <small>LEARNING MANAGEMENT SYSTEM</small>
+            </div>
           </div>
 
           <div className="welcome-divider"></div>
 
           <div className="welcome-content">
+            <span className="welcome-label">
+              YOUR LEARNING JOURNEY
+            </span>
+
             <h1>
-              Selamat
+              Learn Today,
               <br />
-              Datang
-              <br />
-              Kembali!
+              Lead Tomorrow.
             </h1>
 
             <p>
-              Senang melihatmu kembali.
-              <br />
-              Yuk, lanjutkan perjalanan
-              <br />
-              belajarmu bersama Citra Negara.
+              Selamat datang di ruang belajar digital.
+              Temukan pengalaman belajar yang lebih mudah,
+              terarah, dan bermakna.
             </p>
+
+            <div className="welcome-footer">
+              <span className="footer-line" />
+              <span>SLOWLY • SURELY</span>
+            </div>
           </div>
         </div>
       </section>
@@ -131,8 +126,20 @@ export default function LoginPage() {
       {/* BAGIAN KANAN */}
       <section className="login-right">
         <div className="login-box">
+          <div className="login-heading">
+            <span className="login-eyebrow">
+              MEMBER ACCESS
+            </span>
+
+            <h2>Selamat Datang!</h2>
+
+            <p>
+              Silakan masuk menggunakan akun
+              pembelajaran kamu.
+            </p>
+          </div>
+
           <form onSubmit={handleLogin}>
-            {/* ERROR */}
             {error && (
               <div className="login-error">
                 {error}
@@ -142,18 +149,15 @@ export default function LoginPage() {
             {/* EMAIL */}
             <div className="form-group">
               <label htmlFor="email">
-                Email
+                Email Address
               </label>
 
               <div className="input-container">
-                <span className="input-icon">
-                  ♙
-                </span>
 
                 <input
                   id="email"
                   type="email"
-                  placeholder="Masukkan email kamu"
+                  placeholder="Masukkan Email"
                   value={email}
                   onChange={(e) =>
                     setEmail(e.target.value)
@@ -166,20 +170,15 @@ export default function LoginPage() {
             {/* PASSWORD */}
             <div className="form-group">
               <label htmlFor="password">
-                Kata Sandi
+                Password
               </label>
 
               <div className="input-container">
-                <span className="input-icon">
-                  🔒
-                </span>
 
                 <input
                   id="password"
-                  type={
-                    showPassword ? "text" : "password"
-                  }
-                  placeholder="••••••••••"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Masukkan Kata Sandi"
                   value={password}
                   onChange={(e) =>
                     setPassword(e.target.value)
@@ -193,56 +192,43 @@ export default function LoginPage() {
                   onClick={() =>
                     setShowPassword(!showPassword)
                   }
+                  aria-label={
+                    showPassword
+                      ? "Sembunyikan password"
+                      : "Tampilkan password"
+                  }
                 >
-                  ◉
+                  {showPassword ? "◉" : "◎"}
                 </button>
               </div>
             </div>
 
-            {/* REMEMBER + FORGOT */}
+            {/* OPTIONS */}
             <div className="login-options">
-              <label className="remember-me">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) =>
-                    setRemember(e.target.checked)
-                  }
-                />
-
-                <span>Ingat saya</span>
-              </label>
-
+             
               <button
                 type="button"
                 className="forgot-button"
-                onClick={() => {
+                onClick={() =>
                   alert(
                     "Fitur lupa kata sandi belum tersedia."
-                  );
-                }}
+                  )
+                }
               >
                 Lupa kata sandi?
               </button>
             </div>
 
-            {/* LOGIN BUTTON */}
+            {/* LOGIN */}
             <button
               type="submit"
               className="login-button"
               disabled={loading}
             >
               <span>
-                {loading
-                  ? "Memproses..."
-                  : "Masuk ke Akun"}
+                {loading ? "Memproses..." : "Masuk"}
               </span>
 
-              {!loading && (
-                <span className="arrow">
-                  →
-                </span>
-              )}
             </button>
           </form>
         </div>
