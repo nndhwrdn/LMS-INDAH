@@ -1,11 +1,11 @@
-
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "../../../../lib/mongodb";
 import Tugas from "../../../../models/Tugas";
 import jwt from "jsonwebtoken";
 
-async function getGuru(request: Request) {
+async function getGuru(request: NextRequest) {
   const cookie = request.headers.get("cookie") || "";
+
   const token = cookie
     .split("; ")
     .find((item) => item.startsWith("token="))
@@ -28,12 +28,14 @@ async function getGuru(request: Request) {
 }
 
 type Context = {
-  params: Promise<{ id: string }>;
+  params: Promise<{
+    id: string;
+  }>;
 };
 
 // UPDATE TUGAS
 export async function PUT(
-  request: Request,
+  request: NextRequest,
   context: Context
 ) {
   try {
@@ -110,7 +112,7 @@ export async function PUT(
 
 // DELETE TUGAS
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   context: Context
 ) {
   try {
